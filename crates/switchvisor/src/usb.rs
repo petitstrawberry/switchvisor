@@ -20,6 +20,7 @@ use switchvisor::{
         Action, BundleDescriptor, Loader, MAX_MESSAGE_SIZE, MAX_RESPONSE_SIZE,
         State as LoaderState, Storage, StorageError, guest_range,
     },
+    mmio_trace::StartError,
 };
 
 const POLL_INTERVAL_US: u64 = 250;
@@ -28,6 +29,9 @@ const BOOT_REPLY_TIMEOUT_US: u64 = 1_000_000;
 const RESET_NONE: u8 = 0;
 const RESET_NORMAL: u8 = 1;
 const RESET_RCM: u8 = 2;
+/// Records per `trace read` reply. Each line is under 100 bytes, so a page and
+/// its final `OK` line fit in `control_output` with room to spare.
+const TRACE_PAGE: usize = 16;
 
 struct Output<const N: usize> {
     bytes: [u8; N],
@@ -424,6 +428,45 @@ fn control_reply(state: &mut Service, command: Result<Command, ParseError>) {
         Ok(Command::RebootRcm) => {
             let _ = writeln!(state.control_output, "OK rebooting-rcm");
             RESET.store(RESET_RCM, Ordering::Release);
+        }
+        // Lock order is USB -> trace. The trace lock never takes the USB lock.
+        Ok(Command::TraceStart { address, length }) => {
+            // Stage-2 watch pages belong to the running guest; before handoff
+            // there is nothing to observe.
+            if !GUEST_RUNNING.load(Ordering::Acquire) {
+                let _ = writeln!(state.control_output, "ERR guest-not-running");
+                return;
+            }
+            match crate::vm::mmio_trace::start(address, length) {
+                Ok(cursor) => {
+                    let _ = writeln!(state.control_output, "OK cursor={cursor}");
+                }
+                Err(StartError::InvalidRange) => {
+                    let _ = writeln!(state.control_output, "ERR invalid-range");
+                }
+                Err(StartError::Busy) => {
+                    let _ = writeln!(state.control_output, "ERR busy");
+                }
+            }
+        }
+        Ok(Command::TraceStop) => {
+            crate::vm::mmio_trace::stop();
+            let _ = writeln!(state.control_output, "OK");
+        }
+        Ok(Command::TraceRead { mut cursor }) => {
+            for _ in 0..TRACE_PAGE {
+                let (event, next) = crate::vm::mmio_trace::read(cursor);
+                let Some(event) = event else {
+                    cursor = next;
+                    break;
+                };
+                let _ = event.write_line(&mut state.control_output, next - 1);
+                cursor = next;
+            }
+            let _ = writeln!(state.control_output, "OK next={cursor}");
+        }
+        Err(ParseError::InvalidArgument) => {
+            let _ = writeln!(state.control_output, "ERR invalid-argument");
         }
         Err(ParseError::InvalidEncoding) => {
             let _ = writeln!(state.control_output, "ERR invalid-encoding");

@@ -103,9 +103,55 @@ impl Trace {
     }
 }
 
+impl Event {
+    /// One record in the same text format as Scarlet's `swvctl trace read`.
+    pub fn write_line(&self, output: &mut impl core::fmt::Write, cursor: u64) -> core::fmt::Result {
+        write!(
+            output,
+            "{cursor} cpu={} ipa={:#010x} pc={:#018x}",
+            self.cpu, self.address, self.pc
+        )?;
+        if self.size == 0 {
+            return writeln!(output, " capture-stopped");
+        }
+        let direction = if self.write { "write" } else { "read" };
+        write!(output, " {direction} bytes={}", self.size)?;
+        if self.value_valid {
+            writeln!(output, " value={:#x}", self.value)
+        } else {
+            writeln!(output, " value=unavailable")
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    extern crate std;
+
     use super::*;
+    use std::string::String;
+
+    #[test]
+    fn formats_records_like_swvctl() {
+        let mut line = String::new();
+        event(0x700e_21c8, 0x1234).write_line(&mut line, 7).unwrap();
+        assert_eq!(
+            line,
+            "7 cpu=0 ipa=0x700e21c8 pc=0x0000000080000000 write bytes=4 value=0x1234\n"
+        );
+        line.clear();
+        let mut read = event(0x700e_21c8, 0);
+        read.write = false;
+        read.value_valid = false;
+        read.write_line(&mut line, 8).unwrap();
+        assert!(line.ends_with(" read bytes=4 value=unavailable\n"));
+        line.clear();
+        let mut trace = Trace::new();
+        trace.start(0x700e_21c8, 4).unwrap();
+        trace.record_interruption(0x700e_21c8, 0x8000_0000, 2);
+        trace.read(0).0.unwrap().write_line(&mut line, 0).unwrap();
+        assert!(line.ends_with(" capture-stopped\n"));
+    }
 
     fn event(address: u64, value: u64) -> Event {
         Event {

@@ -8,6 +8,16 @@ pub enum Command {
     Status,
     Reboot,
     RebootRcm,
+    /// Watch guest accesses to `[address, address + length)`.
+    TraceStart {
+        address: u64,
+        length: u64,
+    },
+    TraceStop,
+    /// Return the next page of retained trace records from `cursor`.
+    TraceRead {
+        cursor: u64,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,6 +25,7 @@ pub enum ParseError {
     InvalidEncoding,
     LineTooLong,
     UnknownCommand,
+    InvalidArgument,
 }
 
 pub struct Parser {
@@ -54,13 +65,7 @@ impl Parser {
             if length == 0 {
                 return None;
             }
-            return Some(match &self.bytes[..length] {
-                b"ping" => Ok(Command::Ping),
-                b"status" => Ok(Command::Status),
-                b"reboot" => Ok(Command::Reboot),
-                b"reboot-rcm" => Ok(Command::RebootRcm),
-                _ => Err(ParseError::UnknownCommand),
-            });
+            return Some(parse_line(&self.bytes[..length]));
         }
         if self.error.is_some() {
             return None;
@@ -75,4 +80,50 @@ impl Parser {
         }
         None
     }
+}
+
+fn parse_line(line: &[u8]) -> Result<Command, ParseError> {
+    let mut words = line
+        .split(|byte| *byte == b' ')
+        .filter(|word| !word.is_empty());
+    let command = match words.next().ok_or(ParseError::UnknownCommand)? {
+        b"ping" => Command::Ping,
+        b"status" => Command::Status,
+        b"reboot" => Command::Reboot,
+        b"reboot-rcm" => Command::RebootRcm,
+        b"trace" => match words.next() {
+            Some(b"start") => Command::TraceStart {
+                address: number(words.next())?,
+                length: number(words.next())?,
+            },
+            Some(b"stop") => Command::TraceStop,
+            Some(b"read") => Command::TraceRead {
+                cursor: match words.next() {
+                    Some(word) => number(Some(word))?,
+                    None => 0,
+                },
+            },
+            _ => return Err(ParseError::UnknownCommand),
+        },
+        _ => return Err(ParseError::UnknownCommand),
+    };
+    if words.next().is_some() {
+        return Err(ParseError::InvalidArgument);
+    }
+    Ok(command)
+}
+
+/// Decimal or `0x`-prefixed hexadecimal, as `switchvisorctl` and `swvctl` accept.
+fn number(word: Option<&[u8]>) -> Result<u64, ParseError> {
+    let word = word.ok_or(ParseError::InvalidArgument)?;
+    let (digits, radix) = match word {
+        [b'0', b'x' | b'X', rest @ ..] => (rest, 16),
+        _ => (word, 10),
+    };
+    let digits = core::str::from_utf8(digits).map_err(|_| ParseError::InvalidArgument)?;
+    // from_str_radix accepts a leading '+'; the wire format does not.
+    if digits.starts_with('+') {
+        return Err(ParseError::InvalidArgument);
+    }
+    u64::from_str_radix(digits, radix).map_err(|_| ParseError::InvalidArgument)
 }
