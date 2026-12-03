@@ -482,6 +482,23 @@ an interruption that ended the capture. An interruption record has width and
 value zero. A load into the zero register returns an invalid value because
 the guest discards it.
 
+The same capture is reachable from the development machine over the USB
+control port, without guest support:
+
+```sh
+target/release/switchvisorctl trace start 0x700e21c8 4
+target/release/switchvisorctl trace read            # or: trace read --cursor <n>
+target/release/switchvisorctl trace stop
+```
+
+`trace start` is accepted only after the guest is running and replies
+`OK cursor=<n>`, `ERR invalid-range`, `ERR busy`, or `ERR guest-not-running`.
+On the wire, `trace read <cursor>` returns up to 16 records followed by
+`OK next=<cursor>`. `switchvisorctl trace read` repeats it until a reply carries
+no records. Each record uses the same line format as Scarlet's
+`swvctl trace read`. The USB control port and the hypercall share one capture
+and its history.
+
 ### Scarlet guest control
 
 The [external driver and CLI](scarlet/) are an opt-in component for the
