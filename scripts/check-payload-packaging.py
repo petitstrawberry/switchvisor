@@ -68,6 +68,10 @@ def main():
                 assert manifest["payload"]["preserve_boot_args"]
                 assert manifest["usb_control"]["packaged_payload_fallback"] == ("--no-fallback" not in options)
                 assert manifest["usb_net"]["enabled"] == ("--usb-net" in options)
+                loader = "loader" in options
+                assert manifest["boot_mode"] == ("loader" if loader else "hypervisor")
+                assert manifest["payload"]["entry_el"] == (2 if loader else 1)
+                assert manifest["stage2_enabled"] == (not loader)
                 detail = manifest
             else:
                 assert digest(output) == before if exists else not output.exists(), name
@@ -86,12 +90,20 @@ def main():
         run("unknown-options", options=["--format", "elf"])
         run("no-fallback-requires-usb", options=["--no-fallback"])
         run("no-fallback", options=["--usb-control", "--no-fallback"], succeeds=True)
+        run("explicit-hypervisor", options=["--boot-mode", "hypervisor"], succeeds=True)
+        run("loader", options=["--boot-mode", "loader"], succeeds=True)
+        run("loader-usb", options=["--boot-mode", "loader", "--usb-control", "--no-fallback"], succeeds=True)
+        run("loader-virtual-console", options=["--boot-mode", "loader", "--usb-uart"])
+        run("loader-virtual-network", options=["--boot-mode", "loader", "--usb-net"])
+        run("invalid-boot-mode", options=["--boot-mode", "invalid"])
+        run("duplicate-boot-mode", options=["--boot-mode", "loader", "--boot-mode", "hypervisor"])
         run("usb-net", options=["--usb-net"], succeeds=True)
         run("usb-net-with-console", options=["--usb-net", "--usb-uart"], succeeds=True)
         run("usb-net-no-fallback", options=["--usb-net", "--no-fallback"], succeeds=True)
         run("usb-net-duplicate", options=["--usb-net", "--usb-net"])
         run("old-bootstrap-without-net", raw=old_bootstrap, succeeds=True)
         run("old-bootstrap-with-net", raw=old_bootstrap, options=["--usb-net"])
+        run("old-bootstrap-loader", raw=old_bootstrap, options=["--boot-mode", "loader"])
         run("wrong-bootstrap-base", raw=wrong_base)
         run("populated-descriptor", raw=populated)
         run("unaligned-bootstrap", raw=unaligned)

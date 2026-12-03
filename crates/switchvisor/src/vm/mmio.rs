@@ -1,20 +1,67 @@
 //! Guest MMIO dispatch and access policy for EL2-owned physical resources.
-use super::console;
+use super::{console, interrupt, mmio_trace, network};
 use crate::usb;
 use core::arch::asm;
-use switchvisor::{drivers::Mmio, mc, mmio::Access, vdev::usb_ownership as ownership};
+use switchvisor::{
+    drivers::Mmio, mc, mmio::Access, stage2::RAM_BASE, vdev::usb_ownership as ownership,
+};
 
-pub fn emulate(esr: u64, far: u64, hpfar: u64, registers: &mut [u64; 31]) -> bool {
-    console::emulate_uart(esr, far, hpfar, registers)
-        || super::network::emulate(esr, far, hpfar, registers)
-        || super::interrupt::emulate(esr, far, hpfar, registers)
+pub fn emulate(esr: u64, far: u64, hpfar: u64, pc: u64, registers: &mut [u64; 31]) -> bool {
+    let handled = console::emulate_uart(esr, far, hpfar, registers)
+        || network::emulate(esr, far, hpfar, registers)
+        || interrupt::emulate(esr, far, hpfar, registers)
         || usb(esr, far, hpfar, registers)
-        || mc(esr, far, hpfar, registers)
+        || mc(esr, far, hpfar, registers);
+    if handled && mmio_trace::active() {
+        if let Some(access) = Access::decode_region(esr, far, hpfar, 0, RAM_BASE) {
+            mmio_trace::record(access.offset, pc, access, registers);
+        }
+    }
+    handled
+}
+
+pub fn emulate_store_post_index(
+    esr: u64,
+    far: u64,
+    hpfar: u64,
+    instruction: u32,
+    pc: u64,
+    registers: &mut [u64; 31],
+) -> bool {
+    let Some((address, access)) =
+        interrupt::emulate_store_post_index(esr, far, hpfar, instruction, registers)
+    else {
+        return false;
+    };
+    if mmio_trace::active() {
+        mmio_trace::record(address, pc, access, registers);
+    }
+    true
 }
 
 fn usb(esr: u64, far: u64, hpfar: u64, registers: &mut [u64; 31]) -> bool {
     if !usb::enabled() {
         return false;
+    }
+    if let Some(access) = Access::decode_region(esr, far, hpfar, ownership::PADCTL, 4096) {
+        let address = ownership::PADCTL + access.offset;
+        if let Some(mask) = ownership::pcie_pad_mask(address) {
+            if access.size != 4 {
+                return false;
+            }
+            unsafe {
+                usb::with_io(|hardware| {
+                    let current = hardware.read32(address);
+                    if access.write {
+                        hardware.write32(address, (current & !mask) | (access.store_value(registers) & mask));
+                        hardware.barrier();
+                    } else {
+                        access.load_value(current & mask, registers);
+                    }
+                });
+            }
+            return true;
+        }
     }
     for (base, size) in ownership::CONTROLLERS {
         if let Some(access) = Access::decode_region(esr, far, hpfar, base, size) {

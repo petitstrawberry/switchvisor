@@ -1,4 +1,7 @@
-use switchvisor::{mc, mmio::Access};
+use switchvisor::{
+    mc,
+    mmio::{Access, scalar_mmio_instruction},
+};
 
 fn esr(register: u64, write: bool) -> u64 {
     (0x24 << 26)
@@ -99,4 +102,29 @@ fn post_index_store_can_be_decoded_when_cortex_a57_omits_isv() {
     assert_eq!(access.store_data(&registers), u64::from(u32::MAX));
     assert_eq!(writeback.register, 11);
     assert_eq!(writeback.value, ADDRESS + 4);
+}
+
+#[test]
+fn passthrough_trace_replays_only_supported_scalar_instructions() {
+    for instruction in [
+        0xf940_0041, // ldr x1, [x2]
+        0x3900_1441, // strb w1, [x2, #5]
+        0xb980_0041, // ldrsw x1, [x2]
+        0xb863_6841, // ldr w1, [x2, x3]
+        0xb85f_c041, // ldur w1, [x2, #-4]
+        0xc8df_fc41, // ldar x1, [x2]
+        0x889f_fc41, // stlr w1, [x2]
+    ] {
+        assert!(scalar_mmio_instruction(instruction), "{instruction:08x}");
+    }
+    for instruction in [
+        0x885f_7c41, // ldxr w1, [x2]
+        0x8803_fc41, // stlxr w3, w1, [x2]
+        0xb800_4c41, // str w1, [x2, #4]!
+        0xa940_0c41, // ldp x1, x3, [x2]
+        0xfd40_0041, // ldr d1, [x2]
+        0xf980_0040, // prfm pldl1keep, [x2]
+    ] {
+        assert!(!scalar_mmio_instruction(instruction), "{instruction:08x}");
+    }
 }

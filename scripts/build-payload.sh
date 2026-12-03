@@ -26,9 +26,13 @@ cargo build-hv
 cargo build -p switchvisor-tool
 llvm-objcopy -O binary target/aarch64-unknown-none-softfloat/release/switchvisor "$task_run_dir/bootstrap.raw"
 target/debug/switchvisor-tool pack-payload "$task_run_dir/bootstrap.raw" "$task_bootstack" "$task_payload" "$task_runtime_size" "$task_run_dir/bl33.bin" "${task_options[@]}" > "$task_run_dir/manifest.json"
+task_boot_mode=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["boot_mode"])' < "$task_run_dir/manifest.json")
+if [[ $task_boot_mode == hypervisor ]]; then
+    dtc -@ -I dts -O dtb -o "$task_run_dir/switchvisor-control.dtbo" scarlet/switchvisor-control.dts
+fi
 if $task_usb_uart; then
     dtc -@ -I dts -O dtb -o "$task_run_dir/usb-uart.dtbo" config/tegra210-usb-uart.dts
-elif $task_usb_control && ! $task_usb_net; then
+elif [[ $task_boot_mode == hypervisor ]] && $task_usb_control && ! $task_usb_net; then
     dtc -@ -I dts -O dtb -o "$task_run_dir/usb-control.dtbo" config/tegra210-usb-control.dts
 fi
 if $task_usb_net; then
@@ -40,7 +44,7 @@ import sys
 from pathlib import Path
 
 manifest, output, payload, bootstack = map(Path, sys.argv[1:])
-names = ["bootstrap.raw", "manifest.json", "bl33.bin", "usb-uart.dtbo", "usb-control.dtbo", "usb-net.dtbo"]
+names = ["bootstrap.raw", "manifest.json", "bl33.bin", "usb-uart.dtbo", "usb-control.dtbo", "usb-net.dtbo", "switchvisor-control.dtbo"]
 if any((output / name).is_dir() for name in names):
     sys.exit("An output file path is a directory")
 inputs = {p.resolve() for p in [payload, *(bootstack / name for name in ("bl31.bin", "bl33.bin", "nx-plat.dtimg"))]}
@@ -52,6 +56,11 @@ manifest.write_text(json.dumps(report, indent=2) + "\n")
 PY
 mv -f "$task_run_dir/bootstrap.raw" "$task_output/bootstrap.raw"
 mv -f "$task_run_dir/manifest.json" "$task_output/manifest.json"
+if [[ -f $task_run_dir/switchvisor-control.dtbo ]]; then
+    mv -f "$task_run_dir/switchvisor-control.dtbo" "$task_output/switchvisor-control.dtbo"
+else
+    rm -f "$task_output/switchvisor-control.dtbo"
+fi
 if [[ -f $task_run_dir/usb-uart.dtbo ]]; then
     mv -f "$task_run_dir/usb-uart.dtbo" "$task_output/usb-uart.dtbo"
     echo "Guest overlay: $task_output/usb-uart.dtbo"

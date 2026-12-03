@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use switchvisor::{
     image::UbootImage,
     payload::{
-        CONFIG_OFFSET, CONFIG_SIZE, LOAD_BASE, MAX_PACKAGE_SIZE, Payload, RESIDENT_BASE,
+        BootMode, CONFIG_OFFSET, CONFIG_SIZE, LOAD_BASE, MAX_PACKAGE_SIZE, Payload, RESIDENT_BASE,
         RESIDENT_SIZE, STACK_TOP, crc32,
     },
 };
@@ -45,6 +45,7 @@ pub fn pack(args: &[OsString]) -> Result<Value, String> {
     let mut usb_control = false;
     let mut usb_net = false;
     let mut require_upload = false;
+    let mut boot_mode = None;
     let mut cursor = 5;
     while cursor < args.len() {
         if args[cursor] == "--usb-uart" {
@@ -81,6 +82,18 @@ pub fn pack(args: &[OsString]) -> Result<Value, String> {
         }
         let pair = args.get(cursor..cursor + 2).ok_or(crate::USAGE)?;
         let flag = pair[0].to_str().ok_or("option is not UTF-8")?;
+        if flag == "--boot-mode" {
+            if boot_mode.is_some() {
+                return Err("duplicate payload option --boot-mode".into());
+            }
+            boot_mode = Some(match pair[1].to_str() {
+                Some("hypervisor") => BootMode::Hypervisor,
+                Some("loader") => BootMode::Loader,
+                _ => return Err("--boot-mode expects hypervisor or loader".into()),
+            });
+            cursor += 2;
+            continue;
+        }
         let index = match flag {
             "--entry-offset" => 8,
             "--x0" => 0,
@@ -106,14 +119,21 @@ pub fn pack(args: &[OsString]) -> Result<Value, String> {
         }
         cursor += 2;
     }
+    let mode = boot_mode.unwrap_or_default();
+    let resident = mode == BootMode::Hypervisor;
+    if !resident && (usb_uart || usb_net) {
+        return Err("--usb-uart and --usb-net require hypervisor mode".into());
+    }
     if require_upload && !(usb_uart || usb_control || usb_net) {
         return Err("--no-fallback requires --usb-control, --usb-uart or --usb-net".into());
     }
     let runtime_size = number(&args[3])?;
     let raw = read(Path::new(&args[0]))?;
     let bootstrap_version = raw.get(40..48);
-    if !matches!(bootstrap_version, Some(b"SVBOOT04" | b"SVBOOT05"))
-        || field(&raw, 8)? != RESIDENT_BASE
+    if !matches!(
+        bootstrap_version,
+        Some(b"SVBOOT04" | b"SVBOOT05" | b"SVBOOT06")
+    ) || field(&raw, 8)? != RESIDENT_BASE
         || field(&raw, 16)? != raw.len() as u64
         || field(&raw, 24)? < raw.len() as u64
         || field(&raw, 32)? < field(&raw, 24)?
@@ -124,8 +144,11 @@ pub fn pack(args: &[OsString]) -> Result<Value, String> {
                 .into(),
         );
     }
-    if usb_net && bootstrap_version != Some(b"SVBOOT05".as_slice()) {
+    if usb_net && bootstrap_version == Some(b"SVBOOT04".as_slice()) {
         return Err("--usb-net requires a rebuilt bootstrap (scripts/build-payload.sh)".into());
+    }
+    if !resident && bootstrap_version != Some(b"SVBOOT06".as_slice()) {
+        return Err("loader mode requires a rebuilt bootstrap (scripts/build-payload.sh)".into());
     }
     let slot = raw
         .get(CONFIG_OFFSET..CONFIG_OFFSET + CONFIG_SIZE)
@@ -165,6 +188,7 @@ pub fn pack(args: &[OsString]) -> Result<Value, String> {
         runtime_size,
         entry_offset,
         registers,
+        mode,
         preserve_boot_args: !custom_registers,
         usb_uart,
         usb_control,
@@ -203,17 +227,21 @@ pub fn pack(args: &[OsString]) -> Result<Value, String> {
     file.write_all(&bytes)
         .map_err(|e| format!("{}: {e}", output.display()))?;
     Ok(json!({
-        "kind":"el1-raw-payload", "hardware_validated":false, "stage2_enabled":true,
-        "stage2":{"ipa_equals_pa":true,"ipa_bits":36,"resident_size_bytes":RESIDENT_SIZE,
+        "kind":if resident { "el1-raw-payload" } else { "el2-raw-payload" },
+        "boot_mode":if resident { "hypervisor" } else { "loader" },
+        "hardware_validated":false, "stage2_enabled":resident,
+        "stage2":resident.then(|| json!({"ipa_equals_pa":true,"ipa_bits":36,"resident_size_bytes":RESIDENT_SIZE,
             "physical_interrupts":"vgicv2","cpu_count":switchvisor::psci::CPU_COUNT,
-            "mc_trap_base":format!("{:#x}",switchvisor::mc::BASE), "virtual_carveout":"gsc5"},
+            "mc_trap_base":format!("{:#x}",switchvisor::mc::BASE), "virtual_carveout":"gsc5"})),
         "output":output.display().to_string(), "sha256":digest(&bytes), "file_size_bytes":bytes.len(),
-        "bootstrap":{"load_base":format!("{LOAD_BASE:#x}"), "resident_base":format!("{RESIDENT_BASE:#x}"),
+        "bootstrap":{"load_base":format!("{LOAD_BASE:#x}"), "runtime_base":format!("{RESIDENT_BASE:#x}"),
+            "resident_base":resident.then(|| format!("{RESIDENT_BASE:#x}")),
             "file_size_bytes":raw.len(), "runtime_size_bytes":field(&raw,32)?, "raw_sha256":digest(&raw)},
         "payload":{"input":input.display().to_string(), "sha256":digest(&data), "offset":offset,
             "file_size_bytes":data.len(), "runtime_size_bytes":runtime_size,
             "load_base":format!("{LOAD_BASE:#x}"), "entry":format!("{:#x}",payload.entry().map_err(|e|e.to_string())?),
-            "stack_top":format!("{STACK_TOP:#x}"), "preserve_boot_args":payload.preserve_boot_args, "registers":registers},
+            "entry_el":if resident { 1 } else { 2 }, "stack_top":format!("{STACK_TOP:#x}"),
+            "preserve_boot_args":payload.preserve_boot_args, "registers":registers},
         "probe_fdt_offset":raw.len(), "probe_fdt_sha256":digest(probe), "bootstack":bootstack,
         "usb_uart":{"enabled":usb_uart,"compatible":"ns16550a",
             "gpa":format!("{:#x}",switchvisor::vdev::uart::BASE),

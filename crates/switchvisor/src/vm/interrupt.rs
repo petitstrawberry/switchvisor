@@ -4,6 +4,7 @@ use crate::{arch::aarch64::sync::Mutex, platform::tegra210::io::Hardware};
 use core::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use switchvisor::{
     drivers::interrupt::gicv2::Layout,
+    mmio::Access,
     vdev::{
         self,
         gicv2::{DEFAULT_OWNED_PRIORITY, Distributor},
@@ -120,69 +121,57 @@ pub fn emulate(esr: u64, far: u64, hpfar: u64, registers: &mut [u64; 31]) -> boo
 
 /// Handle the narrow instruction-decoding fallback used when Cortex-A57 does
 /// not report an instruction syndrome for a post-index distributor store.
-pub fn emulate_store_post_index(
+pub(super) fn emulate_store_post_index(
     esr: u64,
     far: u64,
     hpfar: u64,
     instruction: u32,
     registers: &mut [u64; 31],
-) -> bool {
+) -> Option<(u64, Access)> {
     let distributor = unsafe {
         DISTRIBUTOR.with(|state| {
-            let Some(distributor) = state else {
-                return false;
-            };
+            let distributor = state.as_mut()?;
             let region = vdev::VirtualDevice::region(distributor);
-            let Some((access, writeback)) =
-                switchvisor::mmio::Access::decode_store_post_index_region(
-                    esr,
-                    far,
-                    hpfar,
-                    instruction,
-                    region.base,
-                    region.size,
-                    registers,
-                )
-            else {
-                return false;
-            };
+            let (access, writeback) = Access::decode_store_post_index_region(
+                esr,
+                far,
+                hpfar,
+                instruction,
+                region.base,
+                region.size,
+                registers,
+            )?;
             if !vdev::emulate_access(distributor, access, registers) {
-                return false;
+                return None;
             }
             registers[writeback.register] = writeback.value;
             publish_distributor(distributor);
-            true
+            Some((region.base + access.offset, access))
         })
     };
-    if distributor {
-        return true;
+    if distributor.is_some() {
+        return distributor;
     }
     unsafe {
         LIC.with(|state| {
-            let Some(lic) = state else {
-                return false;
-            };
+            let lic = state.as_mut()?;
             let region = vdev::VirtualDevice::region(lic);
-            let Some((access, writeback)) =
-                switchvisor::mmio::Access::decode_store_post_index_region(
-                    esr,
-                    far,
-                    hpfar,
-                    instruction,
-                    region.base,
-                    region.size,
-                    registers,
-                )
-            else {
-                return false;
-            };
+            let (access, writeback) = Access::decode_store_post_index_region(
+                esr,
+                far,
+                hpfar,
+                instruction,
+                region.base,
+                region.size,
+                registers,
+            )?;
             if !vdev::emulate_access(lic, access, registers) {
-                return false;
+                return None;
             }
             registers[writeback.register] = writeback.value;
             LIC_OWNED_SOURCE_ENABLED.store(lic.owned_source_enabled(), Ordering::Release);
             LIC_NETWORK_SOURCE_ENABLED.store(lic.network_source_enabled(), Ordering::Release);
-            true
+            Some((region.base + access.offset, access))
         })
     }
 }

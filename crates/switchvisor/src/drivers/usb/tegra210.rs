@@ -20,7 +20,10 @@ pub const DEV_ASID: u64 = crate::mc::BASE + 0x28c;
 pub const DEV: u64 = 0x700d_0000;
 pub const INTERRUPT_ID: u32 = 32 + 44;
 const PAD: u64 = 0x7009_f000;
+const VBUS_ID: u64 = PAD + 0xc60;
 const VBUS_ON: u32 = 1 << 14;
+const VBUS_ID_OVERRIDE: u32 = (3 << 12) | VBUS_ON | (3 << 16) | (15 << 18);
+const XUSB_DEV_CLOCK_RESET: u32 = 1 << 31;
 pub const DMA_SIZE: usize = 80 * 1024;
 const EVENT0: usize = 0;
 const EVENT1: usize = 0x100;
@@ -199,6 +202,8 @@ pub struct Xudc<H, D> {
     high_speed: bool,
     initialized: bool,
     failed: bool,
+    saved_dev_asid: u32,
+    saved_vbus_id: u32,
     pub statistics: Statistics,
 }
 
@@ -224,6 +229,8 @@ impl<H, D> Xudc<H, D> {
             high_speed: false,
             initialized: false,
             failed: false,
+            saved_dev_asid: 0,
+            saved_vbus_id: 0,
             statistics: Statistics {
                 events: 0,
                 setups: 0,
@@ -906,6 +913,7 @@ impl<H: Mmio + Clock, D: DmaBuffer> Driver for Xudc<H, D> {
         self.ncm_cursor = 0;
         self.notifications = [const { Notification::new() }; 3];
         // Keep this USB client in bypass even if the guest later enables the SMMU.
+        self.saved_dev_asid = self.hardware.read32(DEV_ASID);
         self.hardware.write32(DEV_ASID, 0);
         self.hardware.barrier();
         for partition in [20, 21] {
@@ -973,14 +981,14 @@ impl<H: Mmio + Clock, D: DmaBuffer> Driver for Xudc<H, D> {
         self.hardware.delay_us(1);
         self.update(CAR + 0xc4, 0, 1);
         self.hardware.delay_us(2);
-        self.hardware.write32(CAR + 0x330, 1 << 31);
+        self.hardware.write32(CAR + 0x330, XUSB_DEV_CLOCK_RESET);
         self.update(CAR + 0x60c, !0x1fff_ff00, (1 << 29) | 6);
         self.hardware.delay_us(2);
         self.update(CAR + 0x608, !0x1fff_ffff, 2 << 29);
         self.hardware.write32(CAR + 0x448, 1 << 28);
         self.update(CAR + 0x610, !0x1fff_ff00, (3 << 29) | 6);
         self.hardware.write32(CAR + 0x43c, 1 << 28);
-        self.hardware.write32(CAR + 0x314, 1 << 31);
+        self.hardware.write32(CAR + 0x314, XUSB_DEV_CLOCK_RESET);
         self.hardware.delay_us(2);
         self.update(DEV + 0x9180, 0, 1);
         self.update(DEV + 0x8004, 0, 7);
@@ -1011,7 +1019,8 @@ impl<H: Mmio + Clock, D: DmaBuffer> Driver for Xudc<H, D> {
         self.hardware.write32(DEV + 0x38, 0);
         self.hardware.write32(PAD + 0x20, 0);
         self.hardware.write32(PAD + 0x24, 0);
-        self.update(PAD + 0xc60, (3 << 12) | (3 << 16), (1 << 12) | (1 << 16));
+        self.saved_vbus_id = self.hardware.read32(VBUS_ID) & VBUS_ID_OVERRIDE;
+        self.update(VBUS_ID, (3 << 12) | (3 << 16), (1 << 12) | (1 << 16));
         self.update(DEV + 0x6c, 1, 0);
         self.hardware.write32(DEV + 0x34, XHCI_ST_IP);
         self.hardware.barrier();
@@ -1022,7 +1031,7 @@ impl<H: Mmio + Clock, D: DmaBuffer> Driver for Xudc<H, D> {
         self.update(DEV + 0x85c, 3, 0);
         // Hekate explicitly asserts software VBUS as well as a floating ID.
         // Selecting the VBUS override alone leaves its value off after reset.
-        self.update(PAD + 0xc60, 15 << 18, (8 << 18) | VBUS_ON);
+        self.update(VBUS_ID, 15 << 18, (8 << 18) | VBUS_ON);
         self.initialized = true;
         Ok(())
     }
@@ -1079,6 +1088,30 @@ impl<H: Mmio + Clock, D: DmaBuffer> Driver for Xudc<H, D> {
 }
 
 impl<H: Mmio + Clock, D: DmaBuffer> Xudc<H, D> {
+    /// Stop the boot-time gadget before its DMA storage can be reclaimed.
+    pub fn shutdown(&mut self) -> Result<(), Error> {
+        if !self.initialized {
+            return Ok(());
+        }
+        self.hardware.write32(DEV + 0x30, 0);
+        self.hardware.write32(DEV + 0x34, XHCI_ST_IP);
+        self.hardware.barrier();
+        self.hardware.write32(CAR + 0x310, XUSB_DEV_CLOCK_RESET);
+        self.wait(CAR + 0xc, XUSB_DEV_CLOCK_RESET, XUSB_DEV_CLOCK_RESET)?;
+        self.hardware.delay_us(2);
+        self.hardware.write32(CAR + 0x334, XUSB_DEV_CLOCK_RESET);
+        self.hardware.write32(DEV_ASID, self.saved_dev_asid);
+        self.update(VBUS_ID, VBUS_ID_OVERRIDE, self.saved_vbus_id);
+        self.hardware.barrier();
+        self.initialized = false;
+        Ok(())
+    }
+
+    pub fn transmit_pending(&self, channel: Channel) -> bool {
+        let state = &self.channels[channel.index()];
+        state.tx.is_some() || state.zlp_needed
+    }
+
     pub fn connected_channel(&self, channel: Channel) -> bool {
         self.initialized
             && !self.failed

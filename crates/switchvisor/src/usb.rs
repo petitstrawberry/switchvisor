@@ -24,6 +24,7 @@ use switchvisor::{
 
 const POLL_INTERVAL_US: u64 = 250;
 const PREBOOT_WINDOW_US: u64 = 2_000_000;
+const BOOT_REPLY_TIMEOUT_US: u64 = 1_000_000;
 const RESET_NONE: u8 = 0;
 const RESET_NORMAL: u8 = 1;
 const RESET_RCM: u8 = 2;
@@ -174,6 +175,38 @@ pub fn enter_guest(entry: u64) {
     if available() {
         unsafe { USB.with(|state| state.loader.disable()) }
     }
+}
+
+/// Finish the final loader reply before releasing the boot-time USB device.
+pub fn shutdown() -> Result<(), Error> {
+    if !available() {
+        return Ok(());
+    }
+    unsafe {
+        USB.with(|state| {
+            let start = Hardware.now_us();
+            while !state.loader_output.pending().is_empty()
+                || state.driver.transmit_pending(Channel::Loader)
+            {
+                // The host may unplug after requesting boot.
+                if Hardware.now_us().wrapping_sub(start) >= BOOT_REPLY_TIMEOUT_US
+                    || state.driver.poll().is_err()
+                {
+                    break;
+                }
+                transmit_output(
+                    &mut state.driver,
+                    Channel::Loader,
+                    &mut state.loader_output,
+                    &mut state.error,
+                );
+                Hardware.delay_us(100);
+            }
+            state.driver.shutdown()
+        })?;
+    }
+    AVAILABLE.store(false, Ordering::Release);
+    Ok(())
 }
 
 pub fn service() {

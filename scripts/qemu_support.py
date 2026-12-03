@@ -37,11 +37,12 @@ def glyph_at(raw: bytes, row: int, column: int) -> list[int]:
     return glyph
 
 
-def park_offset(registers: str, image: bytes) -> int | None:
+def park_offset(registers: str, image: bytes, *, linked_base: int | None = None) -> int | None:
     match = re.search(r"PC=([0-9a-fA-F]+)", registers)
     if not match:
         return None
-    linked_base = struct.unpack_from("<Q", image, 8)[0]
+    if linked_base is None:
+        linked_base = struct.unpack_from("<Q", image, 8)[0]
     offset = int(match.group(1), 16) - linked_base
     for candidate in [offset, offset - 4]:
         if (

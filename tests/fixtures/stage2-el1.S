@@ -1,5 +1,10 @@
 // CPU0 Stage-2 tests. The verifier defines SV_MMU, SV_ACTION, SV_ADDRESS, SV_NONCE.
 .text
+.macro trace_call operation
+    mov w0, #\operation
+    movk w0, #2, lsl #16
+    hvc #0x5357
+.endm
     b failure
 .org 64
 entry:
@@ -329,6 +334,188 @@ wait_irq:
     ldr x10, =SV_ADDRESS
     ldr w11, [x10]
     b failure
+.elseif SV_ACTION == 17 // Range-filtered MMIO tracing, including GIC post-index stores.
+    ldr x10, =0x70019100
+    mov x1, x10
+    mov x2, #4
+    trace_call 1
+    cbnz x0, failure
+    cbnz x1, failure
+    ldr w11, =0xfeedface
+trace_store:
+    str w11, [x10]
+    ldr w12, [x10, #4] // Outside the range.
+trace_load:
+    ldrsw x12, [x10]
+    ldr wzr, [x10]
+    trace_call 2
+    cbnz x0, failure
+    ldr w12, [x10] // After Stop.
+
+    mov x1, #0
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #1
+    b.ne failure
+    cmp x2, x10
+    b.ne failure
+    adr x12, trace_store
+    cmp x3, x12
+    b.ne failure
+    cmp x4, x11
+    b.ne failure
+    ldr x12, =0x30004
+    cmp x5, x12
+    b.ne failure
+
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #2
+    b.ne failure
+    adr x12, trace_load
+    cmp x3, x12
+    b.ne failure
+    cmp x4, x11
+    b.ne failure
+    ldr x12, =0x20004
+    cmp x5, x12
+    b.ne failure
+
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #3
+    b.ne failure
+    cbnz x4, failure
+    cmp x5, #4
+    b.ne failure
+    trace_call 3
+    cbnz x0, failure
+    cmp x1, #3
+    b.ne failure
+
+    mov x10, #0x08000000
+    add x10, x10, #0x80
+    mov x1, x10
+    mov x2, #4
+    trace_call 1
+    cbnz x0, failure
+    cmp x1, #3
+    b.ne failure
+    mov x11, x10
+trace_post_index:
+    str wzr, [x11], #4
+    add x12, x10, #4
+    cmp x11, x12
+    b.ne failure
+    mov x1, #0 // A stale cursor advances to the new session's first record.
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #4
+    b.ne failure
+    cmp x2, x10
+    b.ne failure
+    adr x12, trace_post_index
+    cmp x3, x12
+    b.ne failure
+    cbnz x4, failure
+    ldr x12, =0x30004
+    cmp x5, x12
+    b.ne failure
+.elseif SV_ACTION == 18 // Dynamically trap a previously direct Device page.
+    ldr x10, =0x71000100
+    ldr w11, [x10] // Fill the CPU's TLB before Start.
+    cbnz x11, failure
+    mov x1, x10
+    mov x2, #4
+    trace_call 1
+    cbnz x0, failure
+    cbnz x1, failure
+
+    ldr w11, =0xfeedface
+watch_store:
+    str w11, [x10]
+watch_load:
+    ldrsw x12, [x10]
+    ldr x13, =0xfffffffffeedface
+    cmp x12, x13
+    b.ne failure
+    ldr w12, [x10, #4] // Handled but outside the requested four bytes.
+    trace_call 2
+    cbnz x0, failure
+    ldr w12, [x10] // The mapping is direct again.
+    cmp w12, w11
+    b.ne failure
+
+    mov x1, #0
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #1
+    b.ne failure
+    cmp x2, x10
+    b.ne failure
+    adr x12, watch_store
+    cmp x3, x12
+    b.ne failure
+    cmp x4, x11
+    b.ne failure
+    ldr x12, =0x30004
+    cmp x5, x12
+    b.ne failure
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #2
+    b.ne failure
+    adr x12, watch_load
+    cmp x3, x12
+    b.ne failure
+    cmp x4, x11
+    b.ne failure
+    ldr x12, =0x20004
+    cmp x5, x12
+    b.ne failure
+    trace_call 3
+    cbnz x0, failure
+    cmp x1, #2
+    b.ne failure
+
+    mov x1, x10
+    mov x2, #4
+    trace_call 1
+    cbnz x0, failure
+    cmp x1, #2
+    b.ne failure
+    sub x13, x10, #4
+    ldr w11, =0x12345678
+watch_unsupported:
+    str w11, [x13, #4]! // Unsupported by the proxy. Retried natively.
+    cmp x13, x10
+    b.ne failure
+    ldr w12, [x10]
+    cmp w12, w11
+    b.ne failure
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #3
+    b.ne failure
+    cmp x2, x10
+    b.ne failure
+    adr x12, watch_unsupported
+    cmp x3, x12
+    b.ne failure
+    cbnz x4, failure
+    cmp x5, #(1 << 18)
+    b.ne failure
+    trace_call 3
+    cbnz x0, failure
+    cmp x1, #3
+    b.ne failure
 .endif
     mov x9, #0xaa080000
     mov x10, #1

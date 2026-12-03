@@ -138,6 +138,10 @@ impl Mmio for Mock {
         if address == CAR + 0xc0 && value & (1 << 30) != 0 && state.pll_locks {
             value |= 1 << 27;
         }
+        if address == CAR + 0x310 {
+            let reset = state.registers.entry(CAR + 0xc).or_default();
+            *reset |= value;
+        }
         if address == DEV + 0x58 {
             // Reload suspends endpoint fetching until software clears EP_PAUSE.
             let paused = state.registers.get(&(DEV + 0x54)).copied().unwrap_or(0);
@@ -276,6 +280,33 @@ fn initialization_uses_resident_dram_and_enables_physical_usb_irq() {
             .iter()
             .any(|&(address, _)| (0x40000000..0x40040000).contains(&address))
     );
+}
+
+#[test]
+fn loader_reply_completion_and_controller_shutdown() {
+    let (mut usb, mock) = new();
+    configured(&mut usb, &mock, true);
+    assert_eq!(usb.send_channel(Channel::Loader, &[0x5a; 48]), Ok(48));
+    assert!(usb.transmit_pending(Channel::Loader));
+    mock.complete(11, 0, 1);
+    usb.poll().unwrap();
+    assert!(!usb.transmit_pending(Channel::Loader));
+
+    let writes = mock.0.borrow().writes.len();
+    usb.shutdown().unwrap();
+    let state = mock.0.borrow();
+    assert_eq!(
+        &state.writes[writes..],
+        &[
+            (DEV + 0x30, 0),
+            (DEV + 0x34, 1 << 4),
+            (CAR + 0x310, 1 << 31),
+            (CAR + 0x334, 1 << 31),
+            (ownership::DEV_ASID, 0),
+            (0x7009fc60, 0),
+        ]
+    );
+    assert!(!usb.connected_channel(Channel::Loader));
 }
 
 #[test]

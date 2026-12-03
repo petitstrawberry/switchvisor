@@ -157,3 +157,29 @@ fn ipa(far: u64, hpfar: u64) -> Option<u64> {
     let mask = ((IPA_LIMIT - 1) >> 8) & !0xf;
     (hpfar & !mask == 0).then_some(((hpfar & mask) << 8) | (far & 0xfff))
 }
+
+/// Resolve the page of a lower-EL Stage-2 translation fault even without ISV.
+pub fn page_fault_ipa(esr: u64, far: u64, hpfar: u64) -> Option<u64> {
+    if !matches!(esr >> 26, 0x20 | 0x24) || esr & 0x3f != 7 || esr & (1 << 10) != 0 {
+        return None;
+    }
+    ipa(far, hpfar)
+}
+
+/// Integer scalar accesses whose register-only and ordering effects the
+/// trace proxy can reproduce. Excludes exclusives, SIMD, pairs and writeback.
+pub fn scalar_mmio_instruction(instruction: u32) -> bool {
+    if instruction & 0x3fbf_fc00 == 0x089f_fc00 {
+        return true; // STLR or LDAR
+    }
+    let size = instruction >> 30;
+    let opc = (instruction >> 22) & 3;
+    if size == 3 && opc >= 2 {
+        return false;
+    }
+    instruction & 0x3f00_0000 == 0x3900_0000 // unsigned immediate
+        || matches!(
+            instruction & 0x3f20_0c00,
+            0x3800_0000 | 0x3820_0800 // unscaled immediate or register offset
+        )
+}

@@ -1,17 +1,20 @@
-//! EL2 monitor with protected resident RAM and an external raw BL33.
+//! EL2 monitor and native loader for an external raw BL33.
 #![no_std]
 #![no_main]
 
 use arch::aarch64::{self as cpu, mmu, park, stage2};
 use core::{arch::asm, fmt::Write, panic::PanicInfo};
-use platform::tegra210::framebuffer::{self, Screen};
+use diagnostics::Console;
+use switchvisor::hekate;
 use switchvisor::payload::{
-    CONFIG_SIZE, EXIT_HVC, LOAD_BASE, Payload, RESIDENT_BASE, RESIDENT_SIZE, STACK_TOP,
+    BootMode, CONFIG_SIZE, LOAD_BASE, Payload, RESIDENT_BASE, RESIDENT_SIZE, STACK_TOP,
 };
-use vm::vcpu;
+use vm::{hypercall, mmio_trace, vcpu};
 
 mod arch;
+mod diagnostics;
 mod platform;
+mod services;
 mod usb;
 mod vm;
 
@@ -25,15 +28,22 @@ static _guest_hcr: core::sync::atomic::AtomicU64 =
 #[unsafe(link_section = ".launch_config")]
 static LAUNCH_CONFIG: [u8; CONFIG_SIZE] = [0; CONFIG_SIZE];
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct BootHandoff {
+    registers: [u64; 8],
+    vbar_el2: u64,
+}
+
 unsafe extern "C" {
-    static _boot_handoff: [u64; 8];
+    static _boot_handoff: BootHandoff;
     static _start: u8;
     static __image_end: u8;
     static __bss_end: u8;
 }
 
-fn console() -> Screen {
-    framebuffer::console().unwrap_or_else(|_| park())
+fn console() -> Console {
+    Console::new().unwrap_or_else(|_| park())
 }
 
 #[unsafe(no_mangle)]
@@ -51,7 +61,7 @@ extern "C" fn rust_boot() -> ! {
     let _ = writeln!(screen, "CURRENTEL = EL{}", current_el >> 2);
     let _ = writeln!(screen, "SCTLR_EL2 = {sctlr:016x}");
     let _ = writeln!(screen, "FRAMEBUFFER = F5A00000 BGRA ROTATION=3\n");
-    for (index, value) in handoff.iter().enumerate() {
+    for (index, value) in handoff.registers.iter().enumerate() {
         let _ = writeln!(screen, "X{index} = {value:016x}");
     }
     let descriptor = unsafe { core::ptr::addr_of!(LAUNCH_CONFIG).read_volatile() };
@@ -70,7 +80,7 @@ extern "C" fn rust_boot() -> ! {
     park()
 }
 
-fn launch_payload(payload: Payload, handoff: &[u64; 8], screen: &mut Screen) -> ! {
+fn launch_payload(payload: Payload, handoff: &BootHandoff, screen: &mut Console) -> ! {
     let resident = core::ptr::addr_of!(_start) as u64;
     let image_end = core::ptr::addr_of!(__image_end) as u64;
     if resident != RESIDENT_BASE
@@ -99,13 +109,25 @@ fn launch_payload(payload: Payload, handoff: &[u64; 8], screen: &mut Screen) -> 
         Err(_) => park(),
     };
     let mut registers = if payload.preserve_boot_args {
-        *handoff
+        handoff.registers
     } else {
         payload.registers
     };
+    let env_magic = unsafe { (hekate::ENV_MAGIC_ADDRESS as *const u32).read_volatile() };
+    let env = (hekate::ENV_BASE..LOAD_BASE)
+        .map(|address| unsafe { (address as *const u8).read_volatile() });
+    let mode = match hekate::boot_mode(env_magic, env) {
+        Ok(mode) => mode.unwrap_or(payload.mode),
+        Err(error) => {
+            let _ = writeln!(screen, "\nPAYLOAD REJECTED: SWITCHVISOR_MODE {error:?}");
+            park()
+        }
+    };
+    let resident_mode = mode == BootMode::Hypervisor;
+    let target_el = if resident_mode { 1 } else { 2 };
     let _ = writeln!(
         screen,
-        "\nEXTERNAL RAW PAYLOAD\nLOAD = {LOAD_BASE:016x}\nENTRY = {entry:016x}\nFILE = {:x} RUNTIME = {:x}\nHANDOFF TO EL1",
+        "\nEXTERNAL RAW PAYLOAD\nLOAD = {LOAD_BASE:016x}\nENTRY = {entry:016x}\nFILE = {:x} RUNTIME = {:x}\nHANDOFF TO EL{target_el}",
         payload.file_size, payload.runtime_size
     );
     unsafe {
@@ -118,22 +140,27 @@ fn launch_payload(payload: Payload, handoff: &[u64; 8], screen: &mut Screen) -> 
         );
         core::ptr::write_bytes((STACK_TOP - 64 * 1024) as *mut u8, 0, 64 * 1024);
     }
-    let gic = cpu::interrupt::detect_layout();
-    cpu::interrupt::select_layout(gic);
     let physical_usb = payload.usb_uart || payload.usb_control || payload.usb_net;
-    if stage2::prepare(physical_usb, gic).is_err() || mmu::prepare().is_err() {
-        let _ = writeln!(screen, "STAGE2 REJECTED: TABLE PLACEMENT");
-        park()
-    }
-    unsafe {
-        mmu::enable();
-        stage2::enable();
-    }
-    vcpu::initialize();
+    let usb_uart = resident_mode && payload.usb_uart;
+    let usb_net = resident_mode && payload.usb_net;
+    let gic = resident_mode.then(|| {
+        let gic = cpu::interrupt::detect_layout();
+        cpu::interrupt::select_layout(gic);
+        if stage2::prepare(physical_usb, gic).is_err() || mmu::prepare().is_err() {
+            let _ = writeln!(screen, "STAGE2 REJECTED: TABLE PLACEMENT");
+            park()
+        }
+        unsafe {
+            mmu::enable();
+            stage2::enable();
+        }
+        vcpu::initialize();
+        gic
+    });
     match usb::initialize(
         physical_usb,
-        payload.usb_uart,
-        payload.usb_net,
+        usb_uart,
+        usb_net,
         payload.require_upload,
         entry,
     ) {
@@ -148,27 +175,27 @@ fn launch_payload(payload: Payload, handoff: &[u64; 8], screen: &mut Screen) -> 
         }
         _ => (),
     }
-    vm::interrupt::initialize(
-        gic,
-        usb::available().then_some(switchvisor::drivers::usb::tegra210::INTERRUPT_ID),
-        payload
-            .usb_net
-            .then_some(switchvisor::vdev::virtio_net::INTERRUPT_ID),
-    );
-    cpu::interrupt::select_usb_interrupt(usb::available());
-    cpu::interrupt::select_network_interrupt(payload.usb_net);
-    if let Err(error) = cpu::interrupt::initialize() {
-        let _ = writeln!(screen, "VGIC INIT FAILED: {error:?}");
-        park()
+    if let Some(gic) = gic {
+        vm::interrupt::initialize(
+            gic,
+            usb::available().then_some(switchvisor::drivers::usb::tegra210::INTERRUPT_ID),
+            usb_net.then_some(switchvisor::vdev::virtio_net::INTERRUPT_ID),
+        );
+        cpu::interrupt::select_usb_interrupt(usb::available());
+        cpu::interrupt::select_network_interrupt(usb_net);
+        if let Err(error) = cpu::interrupt::initialize() {
+            let _ = writeln!(screen, "VGIC INIT FAILED: {error:?}");
+            park()
+        }
+        _guest_hcr.store(
+            switchvisor::stage2::HCR,
+            core::sync::atomic::Ordering::Release,
+        );
     }
-    _guest_hcr.store(
-        switchvisor::stage2::HCR,
-        core::sync::atomic::Ordering::Release,
-    );
     if let Some(uploaded) = usb::preboot(screen) {
         entry = uploaded.entry;
         registers = if uploaded.preserve_boot_args() {
-            *handoff
+            handoff.registers
         } else {
             uploaded.registers
         };
@@ -177,6 +204,13 @@ fn launch_payload(payload: Payload, handoff: &[u64; 8], screen: &mut Screen) -> 
             "USB GUEST BUNDLE READY\nENTRY = {entry:016x}\nIMAGES = {}",
             uploaded.image_count
         );
+    }
+    if !resident_mode {
+        if let Err(error) = usb::shutdown() {
+            let _ = writeln!(screen, "USB SHUTDOWN FAILED: {error:?}");
+            park()
+        }
+        unsafe { cpu::enter_native_payload(registers.as_ptr(), entry, STACK_TOP, handoff.vbar_el2) }
     }
     usb::enter_guest(entry);
     unsafe {
@@ -231,6 +265,23 @@ extern "C" fn rust_exception(registers: &mut [u64; 31]) {
         asm!("mrs {value}, elr_el2", value = out(reg) elr, options(nomem, nostack));
         asm!("mrs {value}, spsr_el2", value = out(reg) spsr, options(nomem, nostack));
     }
+    match hypercall::dispatch(esr, spsr, registers) {
+        // ELR_EL2 already points past the HVC.
+        Some(hypercall::Action::Resume) => return,
+        Some(hypercall::Action::Exit(code)) => {
+            let mut screen = console();
+            screen.clear();
+            let _ = writeln!(
+                screen,
+                "PAYLOAD EXIT\nCODE = {code:016x}\nEL1 PAYLOAD RETURNED\nCPU0 PARKED",
+            );
+            unsafe {
+                asm!("dsb sy", options(nostack));
+            }
+            park()
+        }
+        None => (),
+    }
     if esr >> 26 == 0x17 && esr & 0xffff == 0 && spsr & 0xf == 5 {
         if !vcpu::handle(registers) {
             // Other SMCCC calls retain the native EL3 firmware service.
@@ -244,12 +295,23 @@ extern "C" fn rust_exception(registers: &mut [u64; 31]) {
         }
         return;
     }
-    if spsr & 0xf == 5
-        && (vm::mmio::emulate(esr, far, hpfar, registers)
-            || guest_instruction(elr).is_some_and(|instruction| {
-                vm::interrupt::emulate_store_post_index(esr, far, hpfar, instruction, registers)
-            }))
-    {
+    let emulated = spsr & 0xf == 5
+        && (vm::mmio::emulate(esr, far, hpfar, elr, registers)
+            || (esr & (1 << 24) == 0
+                && guest_instruction(elr).is_some_and(|instruction| {
+                    vm::mmio::emulate_store_post_index(esr, far, hpfar, instruction, elr, registers)
+                })));
+    let outcome = if emulated {
+        mmio_trace::Outcome::Emulated
+    } else {
+        mmio_trace::emulate_passthrough(esr, far, hpfar, elr, spsr, registers, || {
+            guest_instruction(elr)
+        })
+    };
+    if outcome == mmio_trace::Outcome::Retry {
+        return;
+    }
+    if outcome == mmio_trace::Outcome::Emulated {
         cpu::interrupt::synchronize_distributor();
         usb::service();
         unsafe {
@@ -260,17 +322,6 @@ extern "C" fn rust_exception(registers: &mut [u64; 31]) {
     }
     let mut screen = console();
     screen.clear();
-    if esr >> 26 == 0x16 && esr & 0xffff == u64::from(EXIT_HVC) && spsr & 0xf == 5 {
-        let _ = writeln!(
-            screen,
-            "PAYLOAD EXIT\nCODE = {:016x}\nEL1 PAYLOAD RETURNED\nCPU0 PARKED",
-            registers[0]
-        );
-        unsafe {
-            asm!("dsb sy", options(nostack));
-        }
-        park()
-    }
     let _ = writeln!(
         screen,
         "FATAL EL2 EXCEPTION\nESR = {esr:016x}\nFAR = {far:016x}\nHPFAR = {hpfar:016x}\nELR = {elr:016x}\nSPSR = {spsr:016x}\nCPU PARKED"

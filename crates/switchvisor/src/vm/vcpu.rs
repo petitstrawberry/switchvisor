@@ -63,7 +63,7 @@ pub fn cpu_mask() -> u8 {
     unsafe { (&*MACHINE.0.get()).online_mask() }
 }
 
-fn index() -> usize {
+pub(super) fn index() -> usize {
     let mpidr: u64;
     unsafe {
         asm!("mrs {mpidr}, mpidr_el1", mpidr = out(reg) mpidr, options(nomem, nostack));
