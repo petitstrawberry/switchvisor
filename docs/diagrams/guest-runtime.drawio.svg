@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="737" viewBox="0 0 1472 737" role="img" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;guest-runtime&quot; name=&quot;CPU・メモリ・割り込みを仲介する境界&quot;&gt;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&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <title>CPU・メモリ・割り込みを仲介する境界</title>
+  <desc>EL1 のゲスト、EL2 の Switchvisor、EL3 の BL31 と GICv2・DRAM の関係。</desc>
+  <rect width="1472" height="737" fill="white" />
+  <rect x="32" y="25" width="5" height="47" fill="#176756" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="51" y="35.1" fill="#176756" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="700" text-anchor="start" data-width="160">Switchvisor</text>
+  <text x="49" y="73.54" fill="#182e41" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="31" font-weight="700" text-anchor="start" data-width="1340">CPU・メモリ・割り込みを仲介する境界</text>
+  <text x="410.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">セカンダリ CPU の起動</text>
+  <text x="815.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">ゲストが認識する RAM</text>
+  <text x="1220.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">物理割り込みの配送</text>
+  <rect x="32" y="140" width="1408" height="105" fill="#e6effc" stroke="#9cb7d9" rx="0" stroke-width="1.4" />
+  <rect x="32" y="140" width="178" height="105" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="185.0" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL1</text>
+  <text x="47" y="215.6" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">ゲストカーネル</text>
+  <rect x="32" y="337" width="1408" height="121" fill="#e5f4ef" stroke="#97c5b6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="337" width="178" height="121" fill="#155c49" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="390.0" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL2</text>
+  <text x="47" y="420.6" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Switchvisor</text>
+  <rect x="32" y="587" width="565" height="110" fill="#f0edf8" stroke="#c3b4d7" rx="0" stroke-width="1.4" />
+  <rect x="32" y="587" width="143" height="110" fill="#64457d" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="634.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="117">EL3</text>
+  <text x="47" y="665.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="119">BL31</text>
+  <rect x="612" y="587" width="828" height="110" fill="#fbf2df" stroke="#d6bd88" rx="0" stroke-width="1.4" />
+  <rect x="612" y="587" width="134" height="110" fill="#75541d" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="627" y="634.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="108">物理 HW</text>
+  <text x="627" y="665.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="110">Tegra210</text>
+  <rect x="264.0" y="160.0" width="292" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="187.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="272">PSCI 呼び出し元</text>
+  <text x="410.0" y="212.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="276">CPU_ON とゲスト開始アドレス</text>
+  <rect x="669.0" y="160.0" width="292" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="187.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="272">メモリの検出</text>
+  <text x="815.0" y="212.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="276">メモリコントローラのレジスタを読む</text>
+  <rect x="1074.0" y="160.0" width="292" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="187.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="272">ゲスト IRQ ハンドラ</text>
+  <text x="1220.0" y="212.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="276">GICC の acknowledge / EOI</text>
+  <rect x="264.0" y="364.0" width="292" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="391.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="272">vCPU 管理</text>
+  <text x="410.0" y="416.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="276">ゲスト開始アドレスを保持</text>
+  <rect x="656.0" y="364.0" width="318" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="391.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="298">MC の仮想化と Stage-2</text>
+  <text x="815.0" y="416.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="302">常駐領域を予約し、ゲストのマップから除外</text>
+  <rect x="1074.0" y="364.0" width="292" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="391.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="272">vGICv2</text>
+  <text x="1220.0" y="416.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="276">物理 IRQ を List Register に登録</text>
+  <rect x="264.0" y="609.0" width="292" height="66" fill="#ffffff" stroke="#c3b4d7" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="636.8" fill="#64457d" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="272">PSCI 実装</text>
+  <text x="410.0" y="661.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="276">EL2 を経て指定された EL1 エントリへ</text>
+  <rect x="750.0" y="609.0" width="250" height="66" fill="#ffffff" stroke="#d6bd88" rx="5" stroke-width="1.4" />
+  <text x="875.0" y="636.8" fill="#75541d" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="230">DRAM</text>
+  <text x="875.0" y="661.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="234">EL2 常駐領域を含む</text>
+  <rect x="1074.0" y="609.0" width="292" height="66" fill="#ffffff" stroke="#d6bd88" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="636.8" fill="#75541d" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="272">GICv2</text>
+  <text x="1220.0" y="661.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="276">GICV がゲスト割り込みを配送</text>
+  <polyline points="410,226 410,364" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,364 414,354 406,354" fill="#3d556b" />
+  <polyline points="410,430 410,609" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,609 414,599 406,599" fill="#3d556b" />
+  <polyline points="815,226 815,364" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="815,364 819,354 811,354" fill="#3d556b" />
+  <polyline points="1220,609 1220,430" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1220,430 1216,440 1224,440" fill="#3d556b" />
+  <polyline points="1284.24,430 1284.24,609" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1284.24,609 1288.24,599 1280.24,599" fill="#3d556b" />
+  <polyline points="1366,642 1411,642 1411,193 1366,193" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1366,193 1376,197 1376,189" fill="#3d556b" />
+  <polyline points="815,430 815,510 875,510 875,609" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="875,609 879,599 871,599" fill="#3d556b" />
+  <text x="424" y="295.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="125">SMC</text>
+  <text x="423" y="530.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="185">初回は物理 CPU_ON</text>
+  <text x="827" y="295.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="200">MC ページでトラップ</text>
+  <text x="888" y="549.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="167">RAM マップを構成</text>
+  <text x="1134" y="531.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="82">物理 IRQ</text>
+  <text x="1295" y="531.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="95">LR 設定</text>
+  <text x="1283" y="289.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="120">GICV から配送</text>
+</svg>

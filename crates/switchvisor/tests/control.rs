@@ -33,3 +33,39 @@ fn malformed_lines_are_bounded_and_recovery_starts_at_the_next_line() {
         ]
     );
 }
+
+#[test]
+fn trace_commands_take_decimal_or_hex_arguments() {
+    assert_eq!(
+        parse(b"trace start 0x700e21c8 4\ntrace  stop\ntrace read\ntrace read 0X1f\n"),
+        [
+            Ok(Command::TraceStart {
+                address: 0x700e_21c8,
+                length: 4,
+            }),
+            Ok(Command::TraceStop),
+            Ok(Command::TraceRead { cursor: 0 }),
+            Ok(Command::TraceRead { cursor: 0x1f }),
+        ]
+    );
+}
+
+#[test]
+fn trace_arguments_are_checked() {
+    assert_eq!(
+        parse(
+            b"trace start 0x700e21c8\ntrace start 0x 4\ntrace start +1 4\n\
+              trace read 18446744073709551616\ntrace stop now\nping extra\ntrace\ntrace go\n"
+        ),
+        [
+            Err(ParseError::InvalidArgument),
+            Err(ParseError::InvalidArgument),
+            Err(ParseError::InvalidArgument),
+            Err(ParseError::InvalidArgument),
+            Err(ParseError::InvalidArgument),
+            Err(ParseError::InvalidArgument),
+            Err(ParseError::UnknownCommand),
+            Err(ParseError::UnknownCommand),
+        ]
+    );
+}

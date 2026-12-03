@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack external raw BL33 files and execute the CPU0 EL1 handoff on QEMU A57."""
+"""Pack external raw BL33 files and execute the CPU0 EL1 and EL2 handoffs on QEMU A57."""
 import argparse
 import hashlib
 import importlib.util
@@ -42,6 +42,11 @@ def mc_fixture():
     return data
 
 
+def hekate_environment(mode):
+    return [(0xA9FBFFFC, struct.pack("<I", 0x33334C42)
+             + f"l4t=1\nswitchvisor_mode={mode}\nloader_rev=1\n\0".encode())]
+
+
 def assemble(source, output):
     obj = output.with_suffix(".o")
     subprocess.run(["llvm-mc", "-triple=aarch64", "-filetype=obj", "-o", str(obj)],
@@ -58,14 +63,18 @@ def markers(raw, rejected, fault=False):
                for row, col, letter in checks)
 
 
-def execute_guest(image, payload, registers, nonce, output, rejected=False, *,
+def execute_guest(image, payload, registers, nonce, output, rejected=False, *, native=False,
                   fault=None, result_words=None, extra_loaders=(), secure=False, entry_source=None,
                   placement_rejected=False, physical_words=(), cpu_count=1, firmware=False, inspect_cpu=0, diagnostic_regions=()):
     loaded = image.read_bytes()
     output.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix="sv-raw-qemu-") as directory:
         temp = Path(directory)
-        entry = ".text\nmsr spsel, #0\n" + "".join(
+        entry = ".text\nmsr spsel, #0\n"
+        if native:
+            entry += ("mov x16, #0x80000000\nmsr hcr_el2, x16\n"
+                      "add x16, x16, #0x800\nmsr vbar_el2, x16\n")
+        entry += "".join(
             f"mov x{i}, #{0x100 + i}\n" for i in range(8)) + "mov x16, #0xaa000000\nbr x16\n"
         assemble(entry_source or entry, temp / "entry.bin")
         (temp / "dirty.bin").write_bytes(b"\xff" * RESULT_SIZE)
@@ -148,7 +157,9 @@ def execute_guest(image, payload, registers, nonce, output, rejected=False, *,
                         park_image = bytearray(loaded)
                         if placement_rejected:
                             struct.pack_into("<Q", park_image, 8, 0xaa000000)
-                        if qemu.park_offset(final, park_image) is not None and (placement_rejected or markers(raw, rejected, fault is not None)):
+                        if native and qemu.park_offset(final, payload, linked_base=0xAA000000) is not None:
+                            break
+                        if not native and qemu.park_offset(final, park_image) is not None and (placement_rejected or markers(raw, rejected, fault is not None)):
                             break
                         if time.monotonic() > deadline:
                             diagnostics = []
@@ -182,7 +193,7 @@ def execute_guest(image, payload, registers, nonce, output, rejected=False, *,
                     process.wait(timeout=5)
     qemu.png(raw, output / "framebuffer.png")
     report = {
-        "hardware_validated": False, "stage2_enabled": not rejected, "qemu_cpu": "cortex-a57",
+        "hardware_validated": False, "stage2_enabled": not (rejected or native), "qemu_cpu": "cortex-a57",
         "mode": "crc-rejection" if rejected else "el1-handoff",
         "image_sha256": digest(loaded), "payload_sha256": digest(payload),
         "cpu_park_verified": True, "resident_base": hex(RESIDENT_BASE),
@@ -204,16 +215,23 @@ def execute_guest(image, payload, registers, nonce, output, rejected=False, *,
             report.update({"mode":"placement-rejection", "stage2_enabled":False, "rejection_visible":False})
     else:
         words = struct.unpack("<12Q", result)
-        assert words == (tuple(result_words) if result_words is not None else
-                         (4, STACK_TOP, *registers, 0x30D00800, nonce)), words
+        if native:
+            assert words[:10] == (8, STACK_TOP, *registers) and words[11] == nonce, words
+        else:
+            assert words == (tuple(result_words) if result_words is not None else
+                             (4, STACK_TOP, *registers, 0x30D00800, nonce)), words
         assert copied == payload, "opaque raw payload copy changed bytes"
         assert stack == bytes(RESULT_SIZE), "guest stack was not cleared"
-        if result_words is None:
+        if native:
+            report.update({"mode": "el2-handoff", "current_el": "EL2",
+                           "firmware_vectors_restored": True, "loader_ram_reclaimed": True})
+        elif result_words is None:
             report.update({"current_el": "EL1", "entry_offset": 64,
                        "stack_top": hex(words[1]), "registers_x0_x7": list(words[2:10]),
                        "sctlr_el1": hex(words[10]), "nonce": words[11],
                        "runtime_tail_sample_zero_verified": True, "stack_sample_zero_verified": True,
-                       "raw_copy_verified": True, "successful_hvc_exit_visible": True})
+                       "raw_copy_verified": True, "successful_hvc_exit_visible": True,
+                       "unknown_hypercall_returns_to_el1": True, "diagnostics_log_read_verified": True})
         else:
             report.update({"mode":"stage2-fault" if fault else "stage2-guest", "result_words":list(words),
                            "raw_copy_verified":True, "protected_sample":protected.hex() if protected else None})
@@ -249,7 +267,9 @@ def main():
     for name, nonce, options, registers in [
         ("preserved", 0x1111, [], list(range(0x100, 0x108))),
         ("injected", 0x2222, ["--x0", "0x42", "--x7", "0x77"], [0x42, 0, 0, 0, 0, 0, 0, 0x77]),
+        ("loader", 0x3333, ["--boot-mode", "loader"], list(range(0x100, 0x108))),
     ]:
+        native = name == "loader"
         payload = output / f"{name}.raw"
         assemble(f".set SV_NONCE, {nonce}\n" + fixture, payload)
         if name == "injected":
@@ -264,14 +284,21 @@ def main():
         manifest = json.loads(result.stdout)
         if name == "injected":
             assert manifest["payload"]["offset"] < payload.stat().st_size, "copy did not overlap"
-        reports.append(execute_guest(image, payload.read_bytes(), registers, nonce, output / name))
+        reports.append(execute_guest(image, payload.read_bytes(), registers, nonce, output / name, native=native))
+        if name in ("preserved", "loader"):
+            env = hekate_environment("hypervisor" if native else "loader")
+            reports.append(execute_guest(
+                image, payload.read_bytes(), registers, nonce, output / f"{name}-overridden",
+                native=not native, extra_loaders=env, physical_words=env,
+            ))
     corrupt = bytearray((output / "preserved.bin").read_bytes())
     corrupt[-1] ^= 1
     image = output / "corrupt.bin"
     image.write_bytes(corrupt)
     reports.append(execute_guest(image, (output / "preserved.raw").read_bytes(), [], 0,
                                  output / "rejected", rejected=True))
-    assert reports[0]["payload_sha256"] != reports[1]["payload_sha256"]
+    assert reports[0]["image_sha256"] == reports[1]["image_sha256"]
+    assert reports[0]["payload_sha256"] != reports[2]["payload_sha256"]
     (output / "verification.json").write_text(json.dumps({"cases_passed": len(reports),
         "hardware_validated": False, "cases": reports}, indent=2) + "\n")
 

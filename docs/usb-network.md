@@ -32,8 +32,8 @@ payload, provide its own full runtime size. Add `--usb-uart` for a console or
 `--no-fallback` to require a bundle upload. The manifest records both USB and
 virtio parameters.
 
-Network payloads require the current `SVBOOT05` bootstrap. The packager rejects
-`--usb-net` with an older bootstrap; rebuild it with the script above.
+Network payloads require `SVBOOT05` or later. Rebuild an older bootstrap with
+the script above to enable `--usb-net`.
 
 Apply `usb-net.dtbo` to the final guest DTB immediately before boot, as for the
 other overlays documented in the README. It disables guest physical USB,

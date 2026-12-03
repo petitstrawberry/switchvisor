@@ -9,7 +9,7 @@ use serialport::SerialPortType;
 use std::{
     env,
     fs::File,
-    io::{Read, Write},
+    io::Read,
     path::{Path, PathBuf},
     process::ExitCode,
     thread,
@@ -30,7 +30,7 @@ const DEVICE_WAIT: Duration = Duration::from_secs(15);
 const LOADER_INTERFACE: u8 = 4;
 const LOADER_OUT: u8 = 0x05;
 const LOADER_IN: u8 = 0x85;
-const USAGE: &str = "Usage:\n  switchvisorctl [--port <serial-device>] <ping|status|reboot|reboot-rcm>\n  switchvisorctl deploy <bundle-directory|bundle.json>\n  switchvisorctl upload-bl33 <payload.raw> --runtime-size <size> [--entry-offset <size>] [--x0 <value> ... --x7 <value>]\n  switchvisorctl <hello|loader-status|boot|abort>\n\nNumbers accept decimal or 0x-prefixed hexadecimal notation. SWITCHVISOR_CONTROL_PORT may supply the control serial device.";
+const USAGE: &str = "Usage:\n  switchvisorctl [--port <serial-device>] <ping|status|reboot|reboot-rcm>\n  switchvisorctl [--port <serial-device>] trace start <address> <length>\n  switchvisorctl [--port <serial-device>] trace stop\n  switchvisorctl [--port <serial-device>] trace read [--cursor <n>]\n  switchvisorctl deploy <bundle-directory|bundle.json>\n  switchvisorctl upload-bl33 <payload.raw> --runtime-size <size> [--entry-offset <size>] [--x0 <value> ... --x7 <value>]\n  switchvisorctl <hello|loader-status|boot|abort>\n\nNumbers accept decimal or 0x-prefixed hexadecimal notation. SWITCHVISOR_CONTROL_PORT may supply the control serial device.";
 
 fn number(value: &str) -> Result<u64, String> {
     match value
@@ -72,7 +72,9 @@ fn control_port(explicit: Option<PathBuf>) -> Result<PathBuf, String> {
     }
 }
 
-fn control(command: &str, explicit: Option<PathBuf>) -> Result<(), String> {
+fn open_control(
+    explicit: Option<PathBuf>,
+) -> Result<(PathBuf, Box<dyn serialport::SerialPort>), String> {
     let path = control_port(explicit)?;
     let name = path
         .to_str()
@@ -83,53 +85,126 @@ fn control(command: &str, explicit: Option<PathBuf>) -> Result<(), String> {
         .map_err(|error| format!("{}: {error}", path.display()))?;
     port.write_data_terminal_ready(true)
         .map_err(|error| format!("{}: {error}", path.display()))?;
-    port.write_all(command.as_bytes())
-        .and_then(|_| port.write_all(b"\n"))
-        .and_then(|_| port.flush())
-        .map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok((path, port))
+}
+
+/// Send one command line. Returns the reply text and whether its final line
+/// was `OK` (true) or `ERR` (false).
+fn transact(
+    port: &mut (impl Read + std::io::Write + ?Sized),
+    command: &str,
+) -> std::io::Result<(String, bool)> {
+    port.write_all(command.as_bytes())?;
+    port.write_all(b"\n")?;
+    port.flush()?;
 
     let mut reply = Vec::new();
     let mut buffer = [0; 256];
     loop {
-        match port.read(&mut buffer) {
-            Ok(0) => continue,
-            Ok(length) => {
-                reply.extend_from_slice(&buffer[..length]);
-                if reply.len() > 4096 {
-                    return Err("control reply exceeds 4096 bytes".into());
-                }
-                if let Some(final_line) = reply
-                    .split_inclusive(|byte| *byte == b'\n')
-                    .rfind(|line| line.ends_with(b"\n"))
-                {
-                    let line = final_line.strip_suffix(b"\n").unwrap_or(final_line);
-                    let line = line.strip_suffix(b"\r").unwrap_or(line);
-                    if line == b"OK" || line.starts_with(b"OK ") {
-                        print!("{}", String::from_utf8_lossy(&reply));
-                        return Ok(());
-                    }
-                    if line == b"ERR" || line.starts_with(b"ERR ") {
-                        print!("{}", String::from_utf8_lossy(&reply));
-                        return Err("Switchvisor rejected the control command".into());
-                    }
-                }
-            }
-            Err(error)
-                if matches!(command, "reboot" | "reboot-rcm")
-                    && matches!(
-                        error.kind(),
-                        std::io::ErrorKind::TimedOut
-                            | std::io::ErrorKind::BrokenPipe
-                            | std::io::ErrorKind::UnexpectedEof
-                    ) =>
-            {
-                if !reply.is_empty() {
-                    print!("{}", String::from_utf8_lossy(&reply));
-                }
-                return Ok(());
-            }
-            Err(error) => return Err(format!("{}: {error}", path.display())),
+        let length = port.read(&mut buffer)?;
+        if length == 0 {
+            continue;
         }
+        reply.extend_from_slice(&buffer[..length]);
+        if reply.len() > 4096 {
+            return Err(std::io::Error::other("control reply exceeds 4096 bytes"));
+        }
+        if let Some(final_line) = reply
+            .split_inclusive(|byte| *byte == b'\n')
+            .rfind(|line| line.ends_with(b"\n"))
+        {
+            let line = final_line.strip_suffix(b"\n").unwrap_or(final_line);
+            let line = line.strip_suffix(b"\r").unwrap_or(line);
+            let ok = line == b"OK" || line.starts_with(b"OK ");
+            if ok || line == b"ERR" || line.starts_with(b"ERR ") {
+                return Ok((String::from_utf8_lossy(&reply).into_owned(), ok));
+            }
+        }
+    }
+}
+
+fn control(command: &str, explicit: Option<PathBuf>) -> Result<(), String> {
+    let (path, mut port) = open_control(explicit)?;
+    match transact(&mut *port, command) {
+        Ok((reply, ok)) => {
+            print!("{reply}");
+            if ok {
+                Ok(())
+            } else {
+                Err("Switchvisor rejected the control command".into())
+            }
+        }
+        // The device may drop off the bus before the reply is flushed.
+        Err(error)
+            if matches!(command, "reboot" | "reboot-rcm")
+                && matches!(
+                    error.kind(),
+                    std::io::ErrorKind::TimedOut
+                        | std::io::ErrorKind::BrokenPipe
+                        | std::io::ErrorKind::UnexpectedEof
+                ) =>
+        {
+            Ok(())
+        }
+        Err(error) => Err(format!("{}: {error}", path.display())),
+    }
+}
+
+/// Page through the retained MMIO trace records until a reply has none.
+fn trace_read(explicit: Option<PathBuf>, cursor: u64) -> Result<(), String> {
+    let (path, mut port) = open_control(explicit)?;
+    read_pages(&mut *port, cursor, &mut std::io::stdout().lock())
+        .map_err(|error| format!("{}: {error}", path.display()))
+}
+
+fn read_pages(
+    port: &mut (impl Read + std::io::Write + ?Sized),
+    mut cursor: u64,
+    output: &mut impl std::io::Write,
+) -> Result<(), String> {
+    loop {
+        let (reply, ok) =
+            transact(port, &format!("trace read {cursor}")).map_err(|error| error.to_string())?;
+        if !ok {
+            return Err(format!(
+                "Switchvisor rejected the control command: {}",
+                reply.trim_end()
+            ));
+        }
+        let mut records = 0;
+        let mut next = None;
+        for line in reply.lines() {
+            match line.strip_prefix("OK next=") {
+                Some(value) => next = Some(number(value)?),
+                None => {
+                    writeln!(output, "{line}").map_err(|error| error.to_string())?;
+                    records += 1;
+                }
+            }
+        }
+        let next = next.ok_or("trace read reply has no next cursor")?;
+        if records == 0 {
+            return Ok(());
+        }
+        if next <= cursor {
+            return Err("trace cursor did not advance".into());
+        }
+        cursor = next;
+    }
+}
+
+fn trace(args: &[String], port: Option<PathBuf>) -> Result<(), String> {
+    match args {
+        [start, address, length] if start == "start" => {
+            let (address, length) = (number(address)?, number(length)?);
+            control(&format!("trace start {address:#x} {length:#x}"), port)
+        }
+        [stop] if stop == "stop" => control("trace stop", port),
+        [read] if read == "read" => trace_read(port, 0),
+        [read, flag, cursor] if read == "read" && flag == "--cursor" => {
+            trace_read(port, number(cursor)?)
+        }
+        _ => Err(USAGE.into()),
     }
 }
 
@@ -501,6 +576,7 @@ fn run() -> Result<(), String> {
         command @ ("ping" | "status" | "reboot" | "reboot-rcm") if args.len() == 1 => {
             control(command, port)
         }
+        "trace" => trace(&args[1..], port),
         "deploy" if args.len() == 2 && port.is_none() => deploy(Path::new(&args[1])),
         "upload-bl33" if args.len() >= 2 && port.is_none() => {
             upload_bl33(Path::new(&args[1]), &args[2..])
@@ -520,5 +596,111 @@ fn main() -> ExitCode {
             eprintln!("{error}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{self, Write};
+
+    /// Replies like the EL2 control port: 40 retained records from cursor 3,
+    /// 16 per page.
+    struct FakeTrace {
+        line: Vec<u8>,
+        reply: Vec<u8>,
+        commands: Vec<String>,
+    }
+
+    impl Write for FakeTrace {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            for &byte in bytes {
+                if byte != b'\n' {
+                    self.line.push(byte);
+                    continue;
+                }
+                let line = String::from_utf8(std::mem::take(&mut self.line)).unwrap();
+                let mut cursor = line
+                    .strip_prefix("trace read ")
+                    .unwrap()
+                    .parse::<u64>()
+                    .unwrap();
+                cursor = cursor.max(3);
+                for _ in 0..16 {
+                    if cursor >= 43 {
+                        break;
+                    }
+                    writeln!(self.reply, "{cursor} cpu=1 ipa=0x700e21c8 read bytes=4").unwrap();
+                    cursor += 1;
+                }
+                writeln!(self.reply, "OK next={}", cursor.min(43)).unwrap();
+                self.commands.push(line);
+            }
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl Read for FakeTrace {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            // Hand out small chunks so replies are reassembled across reads.
+            let length = buffer.len().min(self.reply.len()).min(37);
+            buffer[..length].copy_from_slice(&self.reply[..length]);
+            self.reply.drain(..length);
+            Ok(length)
+        }
+    }
+
+    #[test]
+    fn trace_read_pages_until_an_empty_reply() {
+        let mut port = FakeTrace {
+            line: Vec::new(),
+            reply: Vec::new(),
+            commands: Vec::new(),
+        };
+        let mut output = Vec::new();
+        read_pages(&mut port, 0, &mut output).unwrap();
+        let output = String::from_utf8(output).unwrap();
+        let lines: Vec<_> = output.lines().collect();
+        assert_eq!(lines.len(), 40);
+        assert!(lines[0].starts_with("3 "));
+        assert!(lines[39].starts_with("42 "));
+        assert_eq!(
+            port.commands,
+            [
+                "trace read 0",
+                "trace read 19",
+                "trace read 35",
+                "trace read 43"
+            ]
+        );
+    }
+
+    #[test]
+    fn transact_reports_err_replies() {
+        let mut reply = b"ERR busy\n".to_vec();
+        struct Once<'a>(&'a mut Vec<u8>);
+        impl Write for Once<'_> {
+            fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+                Ok(bytes.len())
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        impl Read for Once<'_> {
+            fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+                let length = buffer.len().min(self.0.len());
+                buffer[..length].copy_from_slice(&self.0[..length]);
+                self.0.drain(..length);
+                Ok(length)
+            }
+        }
+        let (text, ok) = transact(&mut Once(&mut reply), "trace start 0x0 0x4").unwrap();
+        assert!(!ok);
+        assert_eq!(text, "ERR busy\n");
     }
 }

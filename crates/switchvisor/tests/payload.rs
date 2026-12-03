@@ -1,5 +1,6 @@
 use switchvisor::payload::{
-    CONFIG_OFFSET, CONFIG_SIZE, MAX_PACKAGE_SIZE, MAX_RUNTIME_SIZE, Payload, PayloadError, crc32,
+    BootMode, CONFIG_OFFSET, CONFIG_SIZE, MAX_PACKAGE_SIZE, MAX_RUNTIME_SIZE, Payload,
+    PayloadError, crc32,
 };
 
 fn fixture() -> (Payload, Vec<u8>) {
@@ -14,6 +15,7 @@ fn fixture() -> (Payload, Vec<u8>) {
         runtime_size: 0x10000,
         entry_offset: 0,
         registers: [0; 8],
+        mode: BootMode::Hypervisor,
         preserve_boot_args: true,
         usb_uart: false,
         usb_control: false,
@@ -153,4 +155,21 @@ fn usb_network_is_opt_in_and_allows_required_upload() {
     let bytes = payload.encode().unwrap();
     assert_eq!(u32::from_le_bytes(bytes[12..16].try_into().unwrap()), 25);
     assert_eq!(Payload::decode(&bytes), Ok(Some(payload)));
+}
+
+#[test]
+fn loader_mode_allows_usb_upload_without_guest_devices() {
+    let (mut payload, _) = fixture();
+    payload.mode = BootMode::Loader;
+    payload.usb_control = true;
+    payload.require_upload = true;
+    let bytes = payload.encode().unwrap();
+    assert_eq!(u32::from_le_bytes(bytes[12..16].try_into().unwrap()), 45);
+    assert_eq!(Payload::decode(&bytes), Ok(Some(payload)));
+
+    payload.usb_uart = true;
+    assert_eq!(payload.validate(), Err(PayloadError::Header));
+    payload.usb_uart = false;
+    payload.usb_net = true;
+    assert_eq!(payload.validate(), Err(PayloadError::Header));
 }

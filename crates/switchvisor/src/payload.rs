@@ -1,4 +1,4 @@
-//! External raw EL1 payloads. Placement follows the fixed initial BL33 layout.
+//! External raw payloads. Placement follows the fixed initial BL33 layout.
 use core::fmt;
 
 use crate::BL33_LOAD_BASE;
@@ -15,6 +15,14 @@ pub const EXIT_HVC: u16 = 0x5356;
 
 const MAGIC: &[u8; 8] = b"SVRAW001";
 const CONFIG_CRC_OFFSET: usize = 132;
+const LOADER_MODE: u32 = 1 << 5;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BootMode {
+    #[default]
+    Hypervisor,
+    Loader,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PayloadError {
@@ -112,6 +120,7 @@ pub struct Payload {
     pub runtime_size: u64,
     pub entry_offset: u64,
     pub registers: [u64; 8],
+    pub mode: BootMode,
     pub preserve_boot_args: bool,
     pub usb_uart: bool,
     pub usb_control: bool,
@@ -158,6 +167,9 @@ impl Payload {
         if self.require_upload && !(self.usb_uart || self.usb_control || self.usb_net) {
             return Err(PayloadError::Header);
         }
+        if self.mode == BootMode::Loader && (self.usb_uart || self.usb_net) {
+            return Err(PayloadError::Header);
+        }
         Ok(())
     }
 
@@ -185,7 +197,8 @@ impl Payload {
                 | (u32::from(self.usb_uart) << 1)
                 | (u32::from(self.usb_control) << 2)
                 | (u32::from(self.require_upload) << 3)
-                | (u32::from(self.usb_net) << 4))
+                | (u32::from(self.usb_net) << 4)
+                | (u32::from(self.mode == BootMode::Loader) * LOADER_MODE))
                 .to_le_bytes(),
         );
         for (i, value) in [
@@ -218,10 +231,8 @@ impl Payload {
         if bytes.iter().all(|b| *b == 0) {
             return Ok(None);
         }
-        if bytes.get(..8) != Some(MAGIC.as_slice())
-            || u32_at(bytes, 8)? != 1
-            || u32_at(bytes, 12)? & !31 != 0
-        {
+        let flags = u32_at(bytes, 12)?;
+        if bytes.get(..8) != Some(MAGIC.as_slice()) || u32_at(bytes, 8)? != 1 || flags & !63 != 0 {
             return Err(PayloadError::Header);
         }
         if config_crc(bytes) != u32_at(bytes, CONFIG_CRC_OFFSET)? {
@@ -239,11 +250,16 @@ impl Payload {
             runtime_size: u64_at(bytes, 48)?,
             entry_offset: u64_at(bytes, 56)?,
             registers,
-            preserve_boot_args: u32_at(bytes, 12)? & 1 != 0,
-            usb_uart: u32_at(bytes, 12)? & 2 != 0,
-            usb_control: u32_at(bytes, 12)? & 4 != 0,
-            usb_net: u32_at(bytes, 12)? & 16 != 0,
-            require_upload: u32_at(bytes, 12)? & 8 != 0,
+            mode: if flags & LOADER_MODE != 0 {
+                BootMode::Loader
+            } else {
+                BootMode::Hypervisor
+            },
+            preserve_boot_args: flags & 1 != 0,
+            usb_uart: flags & 2 != 0,
+            usb_control: flags & 4 != 0,
+            usb_net: flags & 16 != 0,
+            require_upload: flags & 8 != 0,
             crc32: u32_at(bytes, 128)?,
         };
         payload.validate()?;

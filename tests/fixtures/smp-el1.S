@@ -1,6 +1,11 @@
 // Four EL1 CPUs: independent MC traps, virtualized timers/SGIs, virtual off/on,
 // and invalid CPU_ON requests. SV_FAULT selects one AP for a VMM fault.
 .text
+.macro trace_call operation
+    mov w0, #\operation
+    movk w0, #2, lsl #16
+    hvc #0x5357
+.endm
 .org 0x40
     mrs x9, CurrentEL
     cmp x9, #4
@@ -77,6 +82,7 @@
 .if SV_FAULT != 0
     b wait_forever // the host inspects the faulting AP instead of CPU0.
 .else
+    bl trace_remote_mmio
     bl uart_output
     // Send a physical SGI to all three APs; EL2 preserves its source in a vLR.
     ldr x9, =0x08000f00
@@ -161,6 +167,12 @@ secondary:
 .if SV_MMU
     bl enable_s1
 .endif
+.if SV_FAULT == 0
+    cmp x20, #1
+    b.ne 1f
+    bl remote_mmio_access
+1:
+.endif
     bl uart_output
     mov x11, #0xbeef
     cmp x0, x11
@@ -230,6 +242,73 @@ restarted:
     ldr x0, =0x84000002
     smc #0
     b failure
+.endif
+.if SV_FAULT == 0
+trace_remote_mmio:
+    ldr x13, =0xaa082000
+1:  ldr x14, [x13]
+    cmp x14, #1
+    b.ne 1b
+    ldr x15, =0x71000100
+    mov x1, x15
+    mov x2, #4
+    trace_call 1
+    cbnz x0, failure
+    cbnz x1, failure
+    mov x14, #1
+    str x14, [x13, #8]
+    dsb sy
+1:  ldr x14, [x13]
+    cmp x14, #2
+    b.ne 1b
+    trace_call 2
+    cbnz x0, failure
+    mov x14, #2
+    str x14, [x13, #8]
+    dsb sy
+1:  ldr x14, [x13]
+    cmp x14, #3
+    b.ne 1b
+    mov x1, #0
+    trace_call 3
+    cmp x0, #1
+    b.ne failure
+    cmp x1, #1
+    b.ne failure
+    cmp x2, x15
+    b.ne failure
+    ldr x14, =0x20104
+    cmp x5, x14
+    b.ne failure
+    trace_call 3
+    cbnz x0, failure
+    ret
+
+remote_mmio_access:
+    ldr x9, =0x71000100
+    ldr w10, [x9] // Populate CPU1's TLB before CPU0 arms the trace.
+    dsb sy
+    ldr x13, =0xaa082000
+    mov x14, #1
+    str x14, [x13]
+    dsb sy
+1:  ldr x14, [x13, #8]
+    cmp x14, #1
+    b.ne 1b
+    ldr w10, [x9] // The new mapping must trap on this CPU too.
+    dsb sy
+    mov x14, #2
+    str x14, [x13]
+    dsb sy
+1:  ldr x14, [x13, #8]
+    cmp x14, #2
+    b.ne 1b
+    ldr w10, [x9]
+    dsb sy
+    mov x14, #3
+    str x14, [x13]
+    dsb sy
+    ret
 .endif
 uart_output:
     // CPU0 and APs contend on the real load/store-only virtual-device mutex.

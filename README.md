@@ -2,16 +2,15 @@
 
 A lightweight hypervisor for Nintendo Switch.
 
-Switchvisor occupies the platform's BL33 slot, establishes EL2 isolation, and
-starts one guest entry at EL1. That entry normally fills the guest's BL33 role,
-for example with U-Boot, but its raw image, address, and supporting memory layout
-are selected by the caller.
+Switchvisor occupies the platform's BL33 slot and supports two boot modes. The
+default hypervisor mode keeps Switchvisor at EL2 and starts one guest at EL1.
+Loader mode starts the raw payload directly at EL2 and releases its boot memory.
 
 The current platform integration boots through Hekate L4T and a compatible
 BL31. Early boot messages use Hekate's framebuffer.
 
 ```text
-Hekate -> BL31 -> Switchvisor (EL2) -> guest entry (EL1)
+Hekate -> BL31 -> Switchvisor (EL2) -> guest entry (EL1) or native payload (EL2)
 ```
 
 ## Build environment
@@ -32,7 +31,7 @@ Prepare a raw AArch64 binary and a Hekate L4T bootstack directory containing
 its files must match the
 [pinned bootstack configuration](crates/switchvisor-tool/config/bootstack.json);
 the packager uses them to verify the bootstack and extract the Hekate probe FDT.
-Supply the EL1 payload as a separate raw file.
+Supply the AArch64 payload as a separate raw file.
 
 ```text
 scripts/build-payload.sh <payload.raw> <runtime-size> <bootstack-directory> [output-directory] [payload options...]
@@ -65,6 +64,52 @@ packaged payload automatically.
 
 Copy `dist/bl33.bin` to the microSD path configured for BL33 by the selected
 Hekate L4T boot entry.
+
+### Choosing the boot mode
+
+Select the mode in Hekate's Launch menu. Make two L4T entries with different
+IDs and the same `boot_prefixes`, then set `switchvisor_mode` in each entry.
+Both entries load the same `bl33.bin`.
+
+```ini
+[Switchvisor Hypervisor]
+l4t=1
+id=SWV-HV
+boot_prefixes=/switchroot/switchvisor/
+switchvisor_mode=hypervisor
+
+[Switchvisor Loader]
+l4t=1
+id=SWV-LDR
+boot_prefixes=/switchroot/switchvisor/
+switchvisor_mode=loader
+```
+
+If the entry omits `switchvisor_mode`, Switchvisor uses the packaged default
+from `--boot-mode`, which defaults to `hypervisor`. A duplicate key or an
+invalid mode stops boot. The packaged payload or uploaded bundle must
+support the selected entry EL.
+
+To use USB bundle upload in either mode, build Switchvisor once with these
+options.
+
+```sh
+scripts/build-payload.sh path/to/payload.raw 0x100000 path/to/bootstack dist \
+  --usb-control --no-fallback
+target/release/switchvisorctl deploy path/to/bundle
+```
+
+Omit `--no-fallback` to allow the packaged payload to boot. Omit `--usb-control`
+for direct boot of the packaged payload. The loader uses the same image
+validation, entry address and x0–x7 options as hypervisor mode. It shuts down
+the boot-time USB device before transferring control. The native entry runs
+in AArch64 EL2h with DAIF masked, MMU and caches off, `SP_EL2=0x8A800000`,
+and the firmware's original EL2 vector base.
+
+Loader mode uses the same physical RAM placement during boot. That workspace
+can be reclaimed after handoff, so the native payload uses its normal memory
+layout. Guest device-tree overlays, `--usb-uart`, and `--usb-net` apply to
+hypervisor mode.
 
 ### Using U-Boot
 
@@ -277,7 +322,8 @@ target/release/switchvisorctl deploy path/to/bundle
 ```
 
 `deploy` waits up to 15 seconds for the USB device, uploads every image,
-verifies each CRC32, commits the complete bundle, and boots its EL1 entry.
+verifies each CRC32, commits the complete bundle, and boots its entry in the
+mode selected at Switchvisor startup.
 `runtime_size` defaults to the file size; a larger value zero-fills the tail.
 `switchvisorctl hello` reports the accepted low guest RAM envelope. Images must
 fit within that envelope, must not overlap each other, and cannot overwrite the
@@ -303,7 +349,7 @@ target/release/switchvisorctl upload-bl33 path/to/payload.raw \
 target/release/switchvisorctl boot
 ```
 
-`runtime-size`, entry, and x0-x7 follow the same raw EL1 contract as packaged
+`runtime-size`, entry, and x0-x7 follow the same contract as packaged
 payloads. With no `--x0` through `--x7` options, the original BL31 registers are
 preserved. Once a transfer begins, the packaged fallback is no longer safe to
 use because guest RAM may have been overwritten. `abort` discards the transfer
@@ -323,7 +369,7 @@ target/release/switchvisorctl abort
 
 With a no-fallback Switchvisor entry installed on the microSD card, a single
 command can return a running guest to RCM, inject Hekate, select the Switchvisor
-entry by ID, upload a raw EL1 payload or guest bundle, and boot it:
+entry by ID, upload a raw payload or bundle, and boot it:
 
 ```sh
 scripts/run-payload.sh path/to/hekate.bin path/to/payload.raw 0x100000 \
@@ -341,7 +387,7 @@ readiness before invoking nxboot.
 
 ## Guest entry contract
 
-The packaged fallback and `upload-bl33` command use a raw binary at the fixed
+In hypervisor mode, the packaged fallback and `upload-bl33` use a raw binary at the fixed
 BL33 load address. A deployed bundle may choose another EL1 entry within any of
 its uploaded images. File bytes are copied unchanged, and each runtime tail is
 cleared through its declared `runtime_size`.
@@ -369,6 +415,142 @@ The initial BL33 runs on CPU0. A guest may start CPUs 1–3 through PSCI using M
 Guest software keeps the platform GICv2 MMIO addresses. Stage-2 maps the guest GICC range to the hardware GICV interface, so guest interrupt acknowledge and EOI do not exit to EL2. A physical IRQ enters EL2 once to populate a hardware List Register; the GIC then handles guest delivery and PPI/SPI deactivation.
 
 Keep the VMM region out of bootloader allocations, OS memory banks, and device DMA buffers. A CPU access to this region faults at EL2 and parks the faulting CPU. Stage-2 does not constrain device DMA. The fixed VMM placement requires usable RAM throughout that region on the target boot configuration.
+
+### Guest hypercalls
+
+An AArch64 EL1 guest can issue `hvc #0x5357` with a service ID in `x0[31:16]`
+and an operation ID in `x0[15:0]`. The high 32 bits of `x0` must be zero.
+Each service defines its operation arguments and results in `x0`–`x7`.
+Switchvisor preserves `x8`–`x30` and resumes at the next instruction. An
+unknown service or operation returns `-1` in `x0` and preserves the other
+registers. Each service implements `Service` with its ID, name, and ABI version
+in `INFO`, and handles its own operation IDs in `dispatch`. Register the service
+type in `hypercall_table!` in `crates/switchvisor/src/vm/hypercall.rs`. The macro
+generates the metadata list and routes calls by service ID. Duplicate service
+IDs fail compilation. The entry point receives the operation ID and the saved
+`x0`–`x7` registers. Existing test payloads use `hvc #0x5356` to report an exit
+code and park the CPU.
+
+#### Diagnostics service
+
+The monitor keeps a 16 KiB ring of the diagnostic text it writes to the
+framebuffer, starting at boot. Clearing the framebuffer leaves the history
+available. Multiple readers can use independent cursors.
+
+| Operation | `x0` on entry | Arguments | Results |
+|---|---|---|---|
+| ReadLog | `0x00010001` | `x1` byte cursor | `x0` byte count, `x1` next cursor, `x2`–`x7` up to 48 bytes, little-endian within each register |
+
+A reader starts with cursor zero and passes the returned cursor to its next
+call. A zero count means the reader has reached the current end. A cursor
+older than the retained history advances to the oldest available byte. The
+reader can detect overwritten bytes when `next_cursor - byte_count` exceeds
+the requested cursor. A cursor beyond the current end returns zero bytes and
+the current end. Unused bytes in result registers are zero.
+
+#### MmioTrace service
+
+`MmioTrace` observes guest MMIO accesses in a half-open guest physical address
+interval below `0x80000000`. It uses existing EL2 trap paths and temporarily
+traps the identity-mapped Stage-2 Device pages that overlap the interval.
+The guest GICC alias retains its hardware GICV mapping. Each event is
+filtered to accesses whose bytes overlap the requested interval.
+
+For newly trapped pages, the monitor replays supported little-endian AArch64
+EL1 integer load/store instructions at their original width. An unsupported
+instruction restores the original mappings, ends the capture, and retries the
+instruction at its original PC. This can happen on any byte of a trapped
+page. Use ranges backed by working physical MMIO. An external bus abort
+during a replay follows Switchvisor's EL2 fault handling.
+
+| Operation | `x0` on entry | Arguments | Results |
+|---|---|---|---|
+| Start | `0x00020001` | `x1` IPA base, `x2` length in bytes | `x0` status, `x1` first cursor on success |
+| Stop | `0x00020002` | — | `x0 = 0`, retained records stay available |
+| Read | `0x00020003` | `x1` cursor | `x0` event count (0 or 1), `x1` next cursor, `x2` IPA, `x3` guest PC, `x4` access value, `x5` flags |
+
+Start returns `0` on success, `-2` for an invalid range, and `-3` while a
+capture is active. A successful Start discards the previous capture and keeps
+cursors monotonic across captures. Read uses independent cursors and retains up
+to 256 events. A stale cursor advances to the oldest retained event. For a
+returned event, `next_cursor - 1` is its cursor. A read at or beyond the current
+end returns zero events, the current end, and zeroes `x2`–`x5`.
+
+In `x5`, bits 0–7 contain the access width in bytes, bits 8–15 contain the
+vCPU index, bit 16 marks a write, bit 17 marks a valid value, and bit 18 marks
+an interruption that ended the capture. An interruption record has width and
+value zero. A load into the zero register returns an invalid value because
+the guest discards it.
+
+The same capture is reachable from the development machine over the USB
+control port, without guest support:
+
+```sh
+target/release/switchvisorctl trace start 0x700e21c8 4
+target/release/switchvisorctl trace read            # or: trace read --cursor <n>
+target/release/switchvisorctl trace stop
+```
+
+`trace start` is accepted only after the guest is running and replies
+`OK cursor=<n>`, `ERR invalid-range`, `ERR busy`, or `ERR guest-not-running`.
+On the wire, `trace read <cursor>` returns up to 16 records followed by
+`OK next=<cursor>`. `switchvisorctl trace read` repeats it until a reply carries
+no records. Each record uses the same line format as Scarlet's
+`swvctl trace read`. The USB control port and the hypercall share one capture
+and its history.
+
+### Scarlet guest control
+
+The [external driver and CLI](scarlet/) are an opt-in component for the
+Scarlet Switch project. The driver exposes `/dev/switchvisor` through
+Scarlet's existing handle control interface. It checks the active Scarlet
+principal on each request and translates the four supported operations to HVC.
+
+For local development, add the module and the desired image layers to the
+Switch project's `scarlet.local.toml`. Replace the paths with your Switchvisor
+checkout. The module and BSP must use the same Scarlet kernel revision.
+
+```toml
+[modules.scarlet-switchvisor]
+enabled = true
+path = "/path/to/switchvisor/scarlet"
+
+[[images.initramfs.layers]]
+kind = "bundle"
+path = "/path/to/switchvisor/scarlet/bundle.toml"
+
+[[images.rootfs.layers]]
+kind = "bundle"
+path = "/path/to/switchvisor/scarlet/bundle.toml"
+```
+
+Build the Switch project's kernel and the image used by your boot entry. Compile
+[the control overlay](scarlet/switchvisor-control.dts) with
+`dtc -@ -I dts -O dtb -o switchvisor-control.dtbo scarlet/switchvisor-control.dts`.
+Apply it to the final guest DTB in the resident Switchvisor boot entry.
+The overlay selects Scarlet principal 0. Set `switchvisor,operator` to the
+operator's principal if your image uses a different account.
+
+In the Switch project's U-Boot script, load the overlay from the boot directory
+and apply it after selecting and expanding the ODIN DTB.
+
+```sh
+if load mmc ${devnum}:${distro_bootpart} 0x8c000000 ${boot_dir}/switchvisor-control.dtbo; then
+    fdt addr ${fdtraddr}
+    fdt resize 8192
+    fdt apply 0x8c000000
+fi
+```
+
+```sh
+swvctl log --follow
+swvctl trace start 0x70019050 4
+swvctl trace read
+swvctl trace stop
+ssh root@SCARLET_HOST /bin/swvctl log --follow
+```
+
+Both readers accept `--cursor N` and `--follow`.
 
 ## Development
 

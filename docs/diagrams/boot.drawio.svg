@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="762" viewBox="0 0 1472 762" role="img" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;boot&quot; name=&quot;起動時の特権移行と EL2 の所有者&quot;&gt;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&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <title>起動時の特権移行と EL2 の所有者</title>
+  <desc>横方向は起動の進行。縦方向は Hekate、BL31、EL2、EL1 の実行主体。</desc>
+  <rect width="1472" height="762" fill="white" />
+  <rect x="32" y="25" width="5" height="47" fill="#176756" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="51" y="35.1" fill="#176756" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="700" text-anchor="start" data-width="160">Switchvisor</text>
+  <text x="49" y="73.54" fill="#182e41" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="31" font-weight="700" text-anchor="start" data-width="1340">起動時の特権移行と EL2 の所有者</text>
+  <text x="376.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">ブートチェーン</text>
+  <text x="779.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">同じ bl33.bin</text>
+  <text x="1210.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">モード選択後の実行主体</text>
+  <rect x="32" y="130" width="1408" height="88" fill="#f0f2f4" stroke="#b9c0c8" rx="0" stroke-width="1.4" />
+  <rect x="32" y="130" width="178" height="88" fill="#465463" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="166.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">起動前</text>
+  <text x="47" y="197.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Hekate L4T</text>
+  <rect x="32" y="264" width="1408" height="86" fill="#f0edf8" stroke="#c3b4d7" rx="0" stroke-width="1.4" />
+  <rect x="32" y="264" width="178" height="86" fill="#64457d" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="299.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL3</text>
+  <text x="47" y="330.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">BL31 ファームウェア</text>
+  <rect x="32" y="398" width="1408" height="146" fill="#e5f4ef" stroke="#97c5b6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="398" width="178" height="146" fill="#155c49" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="463.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL2</text>
+  <text x="47" y="494.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">非セキュア側</text>
+  <rect x="32" y="624" width="1408" height="100" fill="#e6effc" stroke="#9cb7d9" rx="0" stroke-width="1.4" />
+  <rect x="32" y="624" width="178" height="100" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="666.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL1</text>
+  <text x="47" y="697.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">ゲスト</text>
+  <rect x="236.0" y="141.0" width="280" height="66" fill="#ffffff" stroke="#b9c0c8" rx="5" stroke-width="1.4" />
+  <text x="376.0" y="168.8" fill="#465463" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="260">Hekate</text>
+  <text x="376.0" y="193.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="264">Launch のモード設定を渡す</text>
+  <rect x="236.0" y="274.0" width="280" height="66" fill="#ffffff" stroke="#c3b4d7" rx="5" stroke-width="1.4" />
+  <text x="376.0" y="301.8" fill="#64457d" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="260">BL31</text>
+  <text x="376.0" y="326.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="264">セキュアモニター</text>
+  <rect x="641.0" y="437.0" width="276" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="779.0" y="464.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="256">Switchvisor</text>
+  <text x="779.0" y="489.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="260">ペイロードと起動先を確定</text>
+  <rect x="1047.0" y="402.0" width="346" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="429.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="326">ネイティブペイロード</text>
+  <text x="1220.0" y="454.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="330">Switchvisor の作業 RAM を解放可能</text>
+  <rect x="1047.0" y="476.0" width="346" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="503.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="326">常駐する Switchvisor</text>
+  <text x="1220.0" y="528.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="330">Stage-2 と vGIC を構成</text>
+  <rect x="1047.0" y="641.0" width="346" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="668.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="326">U-Boot</text>
+  <text x="1220.0" y="693.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="330">SD のカーネルと initramfs をロード</text>
+  <rect x="641.0" y="641.0" width="276" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="779.0" y="668.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="256">Scarlet カーネル</text>
+  <text x="779.0" y="693.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="260">EL1 で実行を継続</text>
+  <polyline points="376,207 376,274" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="376,274 380,264 372,264" fill="#3d556b" />
+  <polyline points="516,307 779,307 779,437" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="779,437 783,427 775,427" fill="#3d556b" />
+  <polyline points="859.04,437 859.04,435 1047,435" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1047,435 1037,431 1037,439" fill="#3d556b" />
+  <polyline points="859.04,503 859.04,509 1047,509" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1047,509 1037,505 1037,513" fill="#3d556b" />
+  <polyline points="1220,542 1220,641" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1220,641 1224,631 1216,631" fill="#3d556b" />
+  <polyline points="1047,674 917,674" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="917,674 927,678 927,670" fill="#3d556b" />
+  <text x="946" y="424.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="90">loader</text>
+  <text x="937" y="532.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="105">hypervisor</text>
+  <text x="1233" y="590.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="170">ゲストへ ERET</text>
+  <text x="535" y="294.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="190">BL33 に制御を渡す</text>
+</svg>

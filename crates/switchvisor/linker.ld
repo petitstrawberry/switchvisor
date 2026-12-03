@@ -33,5 +33,8 @@ SECTIONS {
        driver initializes this storage before giving any descriptor to XUDC. */
     .dma 0xFEE00000 (NOLOAD) : { KEEP(*(.dma)) }
     ASSERT(SIZEOF(.dma) <= 2M, "DMA exceeds its non-cacheable block")
+    /* Stage-2 Device pages are populated before the guest starts. */
+    .stage2_device 0xFF600000 (NOLOAD) : { *(.stage2_device) }
+    ASSERT(ADDR(.stage2_device) + SIZEOF(.stage2_device) <= 0xFFC00000, "Stage-2 Device tables exceed protected RAM")
     /DISCARD/ : { *(.eh_frame*) *(.comment*) *(.note*) }
 }

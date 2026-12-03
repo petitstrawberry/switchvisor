@@ -7,7 +7,7 @@ _start:
     .quad __image_end - _start
     .quad __bss_start - _start
     .quad __bss_end - _start
-    .ascii "SVBOOT05"
+    .ascii "SVBOOT06"
 .Lentry:
     msr daifset, #15
     mrs x9, CurrentEL
@@ -25,6 +25,8 @@ _start:
     stp x2, x3, [x16, #16]
     stp x4, x5, [x16, #32]
     stp x6, x7, [x16, #48]
+    mrs x9, vbar_el2
+    str x9, [x16, #64]
     // EL2 is linked at its fixed resident base. Hekate still loads it at AA000000.
     adr x20, _start
     ldr x21, [x20, #8]
@@ -200,9 +202,30 @@ _el2_vectors:
     wfe
     b .Lexception_park
 
-// Raw BL33 entry. The supplied payload establishes its own runtime after this handoff.
-// Stage-2 identity map with the virtual GIC CPU interface at the native GPA.
 .section .text.handoff, "ax"
+.global enter_native_payload
+.type enter_native_payload, %function
+enter_native_payload:
+    // The loader has used neither EL2 translation nor the virtual GIC.
+    msr daifset, #15
+    mov x9, x0
+    msr elr_el2, x1
+    mov x10, #0x3c9
+    msr spsr_el2, x10
+    msr vbar_el2, x3
+    mrs x10, sctlr_el2
+    bic x10, x10, #(1 << 12)
+    dsb sy
+    msr sctlr_el2, x10
+    isb
+    ic iallu
+    dsb sy
+    isb
+    mov sp, x2
+    b .Lpayload_registers
+.size enter_native_payload, . - enter_native_payload
+
+// Raw BL33 entry with an identity Stage-2 map and a virtual GIC CPU interface.
 .global enter_payload
 .type enter_payload, %function
 enter_payload:
@@ -252,6 +275,7 @@ enter_payload:
     tlbi vmalle1
     dsb sy
     isb
+.Lpayload_registers:
     ldp x0, x1, [x9, #0]
     ldp x2, x3, [x9, #16]
     ldp x4, x5, [x9, #32]
@@ -371,6 +395,6 @@ forward_smc:
 .balign 8
 .global _boot_handoff
 _boot_handoff:
-    .zero 64
+    .zero 72
 _exception_active:
     .zero 32

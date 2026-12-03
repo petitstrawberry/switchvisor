@@ -22,10 +22,14 @@ pub const VMID: u64 = 1;
 pub const SPLIT_INDEX: usize = (RESIDENT_BASE / GIB) as usize;
 pub const MC_INDEX: usize = (mc::BASE / GIB) as usize;
 
-const ADDRESS_MASK: u64 = 0x0000_000f_ffff_f000;
+pub const ADDRESS_MASK: u64 = 0x0000_000f_ffff_f000;
 const ACCESS: u64 = (3 << 6) | (3 << 8) | (1 << 10); // RW, inner-shareable, AF.
 const NORMAL: u64 = (0xf << 2) | ACCESS | 1;
 const DEVICE: u64 = ACCESS | 1 | (1 << 54); // Device-nGnRnE, execute-never.
+
+pub const fn identity_device_page(address: u64) -> u64 {
+    address | DEVICE | 2
+}
 
 #[repr(C, align(4096))]
 pub struct Table(pub [u64; ENTRIES]);
@@ -87,7 +91,7 @@ pub fn build(
         let address = page_base + index as u64 * PAGE_SIZE;
         if address != mc::BASE && address != uart::BASE && address != crate::vdev::virtio_net::BASE
         {
-            *descriptor = address | DEVICE | 2; // L3 page descriptor
+            *descriptor = identity_device_page(address);
         }
     }
     mmio.0[((mc::BASE % GIB) / BLOCK_SIZE) as usize] = addresses[3] | 3;
@@ -121,7 +125,7 @@ pub fn protect_usb(
         *entry = if matches!(ipa, CAR | ownership::LIC) {
             0
         } else {
-            ipa | DEVICE | 2
+            identity_device_page(ipa)
         };
     }
     mmio.0[((CAR % GIB) / BLOCK_SIZE) as usize] = address | 3;
@@ -201,7 +205,7 @@ pub fn protect_gic(
     gic_pages.0.fill(0);
     for (index, descriptor) in gic_pages.0.iter_mut().enumerate() {
         let address = block_base + index as u64 * PAGE_SIZE;
-        *descriptor = address | DEVICE | 2;
+        *descriptor = identity_device_page(address);
     }
     for address in distributor.step_by(PAGE_SIZE as usize) {
         gic_pages.0[((address - block_base) / PAGE_SIZE) as usize] = 0;

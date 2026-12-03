@@ -83,6 +83,8 @@ def main():
         cases.append((f"mmu{mmu}-mc-discovery",mmu,8,0))
         cases.append((f"mmu{mmu}-mc-passthrough",mmu,9,0))
         cases.append((f"mmu{mmu}-mc-unsupported",mmu,11,0x70019100))
+        cases.append((f"mmu{mmu}-mmio-trace",mmu,17,0))
+        cases.append((f"mmu{mmu}-mmio-trace-passthrough",mmu,18,0))
     cases.append(("mc-stage1-alias",1,10,0))
     cases.append(("guest-dtb",0,6,0))
     guard_cases=[("ram-too-small",0x50,1024), ("firmware-overlap",0xc5c,0xfec00000), ("gsc5-in-use",0xd54,1)]
@@ -107,6 +109,7 @@ def main():
             expected[2:6]=[0xfffffffffeedface,0xfeedface,0xfeedface,0]
             physical=[(payload.MC_BASE+0x100,struct.pack("<3I",0xfeedface,0,0xfeedface))]
         if action==10: expected[2]=0xfec00000
+        if action==18: physical=[(0x71000100,struct.pack("<I",0x12345678))]
         if action==0: expected[2]=0x1122334455667788
         if action==4: expected[2:4]=[4,30]
         if action==7: expected[2:6]=[0x10001,0x1234,0x5678,0x9abc]

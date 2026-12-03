@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="752" viewBox="0 0 1472 752" role="img" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;architecture&quot; name=&quot;常駐モードの全体構成&quot;&gt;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&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <title>常駐モードの全体構成</title>
+  <desc>Scarlet のユーザー空間、カーネル、Switchvisor、Tegra210 を分け、EL2 サービス、仮想 UART、通常の MMIO を比較する。</desc>
+  <rect width="1472" height="752" fill="white" />
+  <rect x="32" y="25" width="5" height="47" fill="#176756" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="51" y="35.1" fill="#176756" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="700" text-anchor="start" data-width="160">Switchvisor</text>
+  <text x="49" y="73.54" fill="#182e41" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="31" font-weight="700" text-anchor="start" data-width="1340">常駐モードの全体構成</text>
+  <text x="410.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">ゲストから EL2 のログを読む</text>
+  <text x="815.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">ゲストからコンソールへ出力する</text>
+  <text x="1220.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">ゲストが温度を読む</text>
+  <rect x="32" y="132" width="990" height="90" fill="#eef5fe" stroke="#b7cce6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="132" width="178" height="90" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="169.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL0</text>
+  <text x="47" y="200.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Scarlet ユーザー空間</text>
+  <rect x="32" y="291" width="1408" height="96" fill="#e6effc" stroke="#9cb7d9" rx="0" stroke-width="1.4" />
+  <rect x="32" y="291" width="178" height="96" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="331.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL1</text>
+  <text x="47" y="362.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Scarlet カーネル</text>
+  <rect x="32" y="461" width="990" height="100" fill="#e5f4ef" stroke="#97c5b6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="461" width="178" height="100" fill="#155c49" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="503.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL2</text>
+  <text x="47" y="534.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Switchvisor</text>
+  <rect x="32" y="630" width="1408" height="96" fill="#fbf2df" stroke="#d6bd88" rx="0" stroke-width="1.4" />
+  <rect x="32" y="630" width="178" height="96" fill="#75541d" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="670.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">物理デバイス</text>
+  <text x="47" y="701.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Tegra210</text>
+  <rect x="256.5" y="144.0" width="307" height="66" fill="#ffffff" stroke="#b7cce6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="171.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">swvctl log</text>
+  <text x="410.0" y="196.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">Scarlet プロセス</text>
+  <rect x="661.5" y="144.0" width="307" height="66" fill="#ffffff" stroke="#b7cce6" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="171.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">ゲストのシェル</text>
+  <text x="815.0" y="196.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">標準出力</text>
+  <rect x="256.5" y="306.0" width="307" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="333.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">scarlet-switchvisor</text>
+  <text x="410.0" y="358.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">/dev/switchvisor</text>
+  <rect x="661.5" y="306.0" width="307" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="333.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">シリアルドライバ</text>
+  <text x="815.0" y="358.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">ns16550a</text>
+  <rect x="1066.5" y="306.0" width="307" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="333.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">温度センサードライバ</text>
+  <text x="1220.0" y="358.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">SOCTHERM</text>
+  <rect x="256.5" y="478.0" width="307" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="505.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">Diagnostics サービス</text>
+  <text x="410.0" y="530.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">診断リングから読み出す</text>
+  <rect x="661.5" y="478.0" width="307" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="505.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">仮想 UART → USB 転送</text>
+  <text x="815.0" y="530.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">CDC ACM</text>
+  <rect x="661.5" y="645.0" width="307" height="66" fill="#ffffff" stroke="#d6bd88" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="672.8" fill="#75541d" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">USB デバイスコントローラ</text>
+  <text x="815.0" y="697.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">XUDC → ホストの端末</text>
+  <rect x="1066.5" y="645.0" width="307" height="66" fill="#ffffff" stroke="#d6bd88" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="672.8" fill="#75541d" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">SOCTHERM</text>
+  <text x="1220.0" y="697.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">SENSOR_TEMP1  /  0x700E21C8</text>
+  <polyline points="410,210 410,306" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,306 414,296 406,296" fill="#3d556b" />
+  <polyline points="815,210 815,306" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="815,306 819,296 811,296" fill="#3d556b" />
+  <polyline points="410,372 410,478" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,478 414,468 406,468" fill="#3d556b" />
+  <polyline points="815,372 815,478" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="815,478 819,468 811,468" fill="#3d556b" />
+  <polyline points="815,544 815,645" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="815,645 819,635 811,635" fill="#3d556b" />
+  <polyline points="1220,372 1220,645" fill="none" stroke="#3d556b" stroke-width="2" stroke-dasharray="6 4" />
+  <polygon points="1220,645 1224,635 1216,635" fill="#3d556b" />
+  <text x="422" y="260.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="207">HandleControl</text>
+  <text x="827" y="260.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="207">write</text>
+  <text x="422" y="432.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="207">HVC #0x5357</text>
+  <text x="827" y="432.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="207">MMIO トラップ</text>
+  <text x="827" y="604.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="207">USB 送信</text>
+  <text x="1232" y="500.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="207">通常時は直接 MMIO</text>
+  <text x="1232" y="528.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="207">Stage-2 で同一番地へ</text>
+</svg>

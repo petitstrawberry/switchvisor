@@ -3,16 +3,20 @@
 #![forbid(unsafe_code)]
 
 pub mod control;
+pub mod diagnostic_log;
 pub mod drivers;
 pub mod el2_mmu;
 pub mod fdt;
 pub mod fdt_memory;
 pub mod framebuffer;
+pub mod hekate;
+pub mod hypercall;
 pub mod image;
 pub mod loader;
 pub mod mc;
 pub mod memory;
 pub mod mmio;
+pub mod mmio_trace;
 pub mod net;
 pub mod payload;
 pub mod psci;
