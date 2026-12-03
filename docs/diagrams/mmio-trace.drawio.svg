@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="882" viewBox="0 0 1472 882" role="img" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;mmio-trace&quot; name=&quot;MMIO トレースの制御経路とデータ経路&quot;&gt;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&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <title>MMIO トレースの制御経路とデータ経路</title>
+  <desc>左は観測の制御。中央は動的な Stage-2 トラップ。右は既存の仮想デバイス経路。どちらのアクセスも EL2 のリングに記録する。</desc>
+  <rect width="1472" height="882" fill="white" />
+  <rect x="32" y="25" width="5" height="47" fill="#176756" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="51" y="35.1" fill="#176756" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="700" text-anchor="start" data-width="160">Switchvisor</text>
+  <text x="49" y="73.54" fill="#182e41" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="31" font-weight="700" text-anchor="start" data-width="1340">MMIO トレースの制御経路とデータ経路</text>
+  <text x="410.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">観測範囲の指定・読み出し</text>
+  <text x="815.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">パススルー MMIO の観測</text>
+  <text x="1220.0" y="110.78" fill="#4d6070" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="17" font-weight="700" text-anchor="middle" data-width="342">仮想デバイスの MMIO 観測</text>
+  <rect x="32" y="128" width="565" height="84" fill="#eef5fe" stroke="#b7cce6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="128" width="178" height="84" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="162.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL0</text>
+  <text x="47" y="193.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Scarlet ユーザー空間</text>
+  <rect x="32" y="265" width="1408" height="99" fill="#e6effc" stroke="#9cb7d9" rx="0" stroke-width="1.4" />
+  <rect x="32" y="265" width="178" height="99" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="307.0" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL1</text>
+  <text x="47" y="337.6" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Scarlet カーネル</text>
+  <rect x="32" y="440" width="1408" height="242" fill="#e5f4ef" stroke="#97c5b6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="440" width="178" height="242" fill="#155c49" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="553.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL2</text>
+  <text x="47" y="584.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Switchvisor</text>
+  <rect x="32" y="753" width="1408" height="99" fill="#fbf2df" stroke="#d6bd88" rx="0" stroke-width="1.4" />
+  <rect x="32" y="753" width="178" height="99" fill="#75541d" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="795.0" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">物理デバイス</text>
+  <text x="47" y="825.6" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Tegra210</text>
+  <rect x="253.5" y="137.0" width="313" height="66" fill="#ffffff" stroke="#b7cce6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="164.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">swvctl trace</text>
+  <text x="410.0" y="189.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">start / stop / read</text>
+  <rect x="253.5" y="282.0" width="313" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="309.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">scarlet-switchvisor</text>
+  <text x="410.0" y="334.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">制御要求を HVC に変換</text>
+  <rect x="658.5" y="282.0" width="313" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="309.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">SOCTHERM ドライバ</text>
+  <text x="815.0" y="334.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">SENSOR_TEMP1 を 32 bit 読み出し</text>
+  <rect x="1063.5" y="282.0" width="313" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="309.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">仮想 UART ドライバ</text>
+  <text x="1220.0" y="334.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">UART レジスタの読み書き</text>
+  <rect x="253.5" y="467.0" width="313" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="494.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">MmioTrace サービス</text>
+  <text x="410.0" y="519.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">対象 IPA とバイト長を保持</text>
+  <rect x="658.5" y="467.0" width="313" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="494.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">パススルー処理</text>
+  <text x="815.0" y="519.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">対応するロード／ストアを元の幅で実行</text>
+  <rect x="1063.5" y="467.0" width="313" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="494.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">仮想 UART</text>
+  <text x="1220.0" y="519.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">通常のエミュレーションを実行</text>
+  <rect x="253.5" y="588.0" width="313" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="615.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">イベントリング</text>
+  <text x="410.0" y="640.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">IPA・PC・CPU・幅・方向・値</text>
+  <rect x="658.5" y="769.0" width="313" height="66" fill="#ffffff" stroke="#d6bd88" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="796.8" fill="#75541d" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="293">SOCTHERM 温度レジスタ</text>
+  <text x="815.0" y="821.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="297">0x700E21C8  /  実機で read を観測</text>
+  <polyline points="410,203 410,282" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,282 414,272 406,272" fill="#3d556b" />
+  <polygon points="410,203 406,213 414,213" fill="#3d556b" />
+  <polyline points="410,348 410,467" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,467 414,457 406,457" fill="#3d556b" />
+  <polygon points="410,348 406,358 414,358" fill="#3d556b" />
+  <polyline points="410,533 410,588" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,588 414,578 406,578" fill="#3d556b" />
+  <polygon points="410,533 406,543 414,543" fill="#3d556b" />
+  <polyline points="815,348 815,467" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="815,467 819,457 811,457" fill="#3d556b" />
+  <polyline points="1220,348 1220,467" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1220,467 1224,457 1216,457" fill="#3d556b" />
+  <polyline points="877.6,533 877.6,769" fill="none" stroke="#895e22" stroke-width="2" />
+  <polygon points="877.6,769 881.6,759 873.6,759" fill="#895e22" />
+  <polygon points="877.6,533 873.6,543 881.6,543" fill="#895e22" />
+  <polyline points="752.4,533 752.4,621 566.5,621" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="566.5,621 576.5,625 576.5,617" fill="#3d556b" />
+  <polyline points="1220,533 1220,666 472.6,666 472.6,654" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="472.6,654 468.6,664 476.6,664" fill="#3d556b" />
+  <text x="422" y="244.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="176">HandleControl</text>
+  <text x="422" y="410.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="102">HVC</text>
+  <text x="827" y="410.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="297">監視中のページで Stage-2 fault</text>
+  <text x="1232" y="410.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="198">既存の MMIO トラップ</text>
+  <text x="580" y="485.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="78">監視設定</text>
+  <polyline points="566.5,500 658.5,500" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="658.5,500 648.5,496 648.5,504" fill="#3d556b" />
+  <text x="422" y="566.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="165">Read / カーソル</text>
+  <text x="569" y="649.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="279">範囲に一致したアクセスを記録</text>
+  <text x="890" y="724.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="214">実レジスタにアクセス</text>
+</svg>

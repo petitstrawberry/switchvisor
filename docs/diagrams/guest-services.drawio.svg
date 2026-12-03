@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1472" height="851" viewBox="0 0 1472 851" role="img" content="&lt;mxfile host=&quot;app.diagrams.net&quot; type=&quot;device&quot;&gt;&lt;diagram id=&quot;guest-services&quot; name=&quot;swvctl から EL2 サービスまで&quot;&gt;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&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <title>swvctl から EL2 サービスまで</title>
+  <desc>EL0 の swvctl、EL1 の HandleControl と外部ドライバ、EL2 の HVC ディスパッチとサービス実装。</desc>
+  <rect width="1472" height="851" fill="white" />
+  <rect x="32" y="25" width="5" height="47" fill="#176756" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="51" y="35.1" fill="#176756" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="700" text-anchor="start" data-width="160">Switchvisor</text>
+  <text x="49" y="73.54" fill="#182e41" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="31" font-weight="700" text-anchor="start" data-width="1340">swvctl から EL2 サービスまで</text>
+  <rect x="32" y="109" width="1408" height="104" fill="#eef5fe" stroke="#b7cce6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="109" width="178" height="104" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="153.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL0</text>
+  <text x="47" y="184.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Scarlet プロセス</text>
+  <rect x="32" y="275" width="1408" height="115" fill="#e6effc" stroke="#9cb7d9" rx="0" stroke-width="1.4" />
+  <rect x="32" y="275" width="178" height="115" fill="#214877" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="325.0" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL1</text>
+  <text x="47" y="355.6" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Scarlet カーネル</text>
+  <rect x="32" y="466" width="1408" height="344" fill="#e5f4ef" stroke="#97c5b6" rx="0" stroke-width="1.4" />
+  <rect x="32" y="466" width="178" height="344" fill="#155c49" stroke="none" rx="0" stroke-width="1.4" />
+  <text x="47" y="630.5" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start" data-width="152">EL2</text>
+  <text x="47" y="661.1" fill="#ffffff" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="154">Switchvisor</text>
+  <rect x="256.5" y="128.0" width="307" height="66" fill="#ffffff" stroke="#b7cce6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="155.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">swvctl</text>
+  <text x="410.0" y="180.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">log  /  trace start・stop・read</text>
+  <rect x="256.5" y="299.0" width="307" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="326.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">HandleControl</text>
+  <text x="410.0" y="351.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">/dev/switchvisor のハンドルを指定</text>
+  <rect x="645.0" y="299.0" width="340" height="66" fill="#ffffff" stroke="#9cb7d9" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="326.8" fill="#214877" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="320">外部ドライバ scarlet-switchvisor</text>
+  <text x="815.0" y="351.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="324">資格情報を検査して引数をレジスタに配置</text>
+  <rect x="644.0" y="494.0" width="342" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="815.0" y="521.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="322">HVC ディスパッチ</text>
+  <text x="815.0" y="546.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="326">x0[31:16] のサービス ID で配送</text>
+  <rect x="256.5" y="607.0" width="307" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="634.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">Diagnostics   ·   0x0001</text>
+  <text x="410.0" y="659.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">ReadLog を処理</text>
+  <rect x="1066.5" y="607.0" width="307" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="634.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">MmioTrace   ·   0x0002</text>
+  <text x="1220.0" y="659.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">Start / Stop / Read を処理</text>
+  <rect x="256.5" y="723.0" width="307" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="410.0" y="750.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">診断ログリング</text>
+  <text x="410.0" y="775.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">EL2 の診断出力を 16 KiB 保持</text>
+  <rect x="1066.5" y="723.0" width="307" height="66" fill="#ffffff" stroke="#97c5b6" rx="5" stroke-width="1.4" />
+  <text x="1220.0" y="750.8" fill="#155c49" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" data-width="287">MMIO イベントリング</text>
+  <text x="1220.0" y="775.6" fill="#32485b" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="middle" data-width="291">最大 256 件を保持</text>
+  <polyline points="410,194 410,299" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,299 414,289 406,289" fill="#3d556b" />
+  <polygon points="410,194 406,204 414,204" fill="#3d556b" />
+  <polyline points="563.5,332 645,332" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="645,332 635,328 635,336" fill="#3d556b" />
+  <polygon points="563.5,332 573.5,336 573.5,328" fill="#3d556b" />
+  <polyline points="815,365 815,494" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="815,494 819,484 811,484" fill="#3d556b" />
+  <polygon points="815,365 811,375 819,375" fill="#3d556b" />
+  <polyline points="644,527 410,527 410,607" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,607 414,597 406,597" fill="#3d556b" />
+  <polyline points="986,527 1220,527 1220,607" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1220,607 1224,597 1216,597" fill="#3d556b" />
+  <polyline points="410,673 410,723" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="410,723 414,713 406,713" fill="#3d556b" />
+  <polygon points="410,673 406,683 414,683" fill="#3d556b" />
+  <polyline points="1220,673 1220,723" fill="none" stroke="#3d556b" stroke-width="2" />
+  <polygon points="1220,723 1224,713 1216,713" fill="#3d556b" />
+  <polygon points="1220,673 1216,683 1224,683" fill="#3d556b" />
+  <text x="420" y="247.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="168">システムコール</text>
+  <text x="827" y="434.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="290">HVC #0x5357  /  戻り値 x0–x7</text>
+  <text x="423" y="579.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="200">x0[15:0] の操作番号</text>
+  <text x="1232" y="579.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="200">x0[15:0] の操作番号</text>
+  <text x="423" y="702.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="184">カーソルで読む</text>
+  <text x="1232" y="702.1" fill="#273f53" font-family="Helvetica Neue, Hiragino Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start" data-width="200">操作に応じて参照・更新</text>
+</svg>
