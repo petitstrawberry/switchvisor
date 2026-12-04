@@ -392,19 +392,19 @@ BL33 load address. A deployed bundle may choose another EL1 entry within any of
 its uploaded images. File bytes are copied unchanged, and each runtime tail is
 cleared through its declared `runtime_size`.
 
-| Item | Value |
-|---|---|
-| Image addresses | Packaged/single upload: `0xAA000000`; bundle: selected per image by its manifest |
-| Entry address | Packaged/single upload: load address plus `--entry-offset`; bundle: an aligned address inside one uploaded file |
-| CPU state | AArch64 EL1h, DAIF masked, MMU and caches off |
-| Guest address space | GPA=HPA, 36-bit Stage-2; VMM RAM `0xFEC00000`–`0xFFC00000` is unmapped |
-| Memory discovery | MC page `0x70019000` is trapped; disabled GSC5 advertises the VMM reservation |
-| Interrupts | Physical IRQs forwarded through the GICv2 virtual CPU interface; FIQ/SError remain at EL1 |
-| Firmware calls | PSCI CPU_ON, CPU_OFF, CPU-level AFFINITY_INFO and their FEATURES queries; other native SMCs forwarded; suspend unsupported |
-| x0-x7 | Original BL31 inputs, or explicit register options |
-| x8-x30 | Zero |
-| Initial stack | SP_EL1=`0x8A800000`; the preceding 64 KiB are cleared |
-| Size limits | Composite package and conventional BL33 runtime each at most 64 MiB; bundle images must fit accepted guest RAM |
+| Item                | Value                                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Image addresses     | Packaged/single upload: `0xAA000000`; bundle: selected per image by its manifest                                           |
+| Entry address       | Packaged/single upload: load address plus `--entry-offset`; bundle: an aligned address inside one uploaded file            |
+| CPU state           | AArch64 EL1h, DAIF masked, MMU and caches off                                                                              |
+| Guest address space | GPA=HPA, 36-bit Stage-2; VMM RAM `0xFEC00000`–`0xFFC00000` is unmapped                                                     |
+| Memory discovery    | MC page `0x70019000` is trapped; disabled GSC5 advertises the VMM reservation                                              |
+| Interrupts          | Physical IRQs forwarded through the GICv2 virtual CPU interface; FIQ/SError remain at EL1                                  |
+| Firmware calls      | PSCI CPU_ON, CPU_OFF, CPU-level AFFINITY_INFO and their FEATURES queries; other native SMCs forwarded; suspend unsupported |
+| x0-x7               | Original BL31 inputs, or explicit register options                                                                         |
+| x8-x30              | Zero                                                                                                                       |
+| Initial stack       | SP_EL1=`0x8A800000`; the preceding 64 KiB are cleared                                                                      |
+| Size limits         | Composite package and conventional BL33 runtime each at most 64 MiB; bundle images must fit accepted guest RAM             |
 
 Package overhead reduces the maximum raw file size. The Hekate environment window preceding `0xAA000000` is preserved. Payloads must keep any required pointed-to data outside the composite package that is overwritten during installation.
 
@@ -437,9 +437,9 @@ The monitor keeps a 16 KiB ring of the diagnostic text it writes to the
 framebuffer, starting at boot. Clearing the framebuffer leaves the history
 available. Multiple readers can use independent cursors.
 
-| Operation | `x0` on entry | Arguments | Results |
-|---|---|---|---|
-| ReadLog | `0x00010001` | `x1` byte cursor | `x0` byte count, `x1` next cursor, `x2`–`x7` up to 48 bytes, little-endian within each register |
+| Operation | `x0` on entry | Arguments        | Results                                                                                         |
+| --------- | ------------- | ---------------- | ----------------------------------------------------------------------------------------------- |
+| ReadLog   | `0x00010001`  | `x1` byte cursor | `x0` byte count, `x1` next cursor, `x2`–`x7` up to 48 bytes, little-endian within each register |
 
 A reader starts with cursor zero and passes the returned cursor to its next
 call. A zero count means the reader has reached the current end. A cursor
