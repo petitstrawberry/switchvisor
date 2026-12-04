@@ -116,13 +116,14 @@ fn launch_payload(payload: Payload, handoff: &BootHandoff, screen: &mut Console)
     let env_magic = unsafe { (hekate::ENV_MAGIC_ADDRESS as *const u32).read_volatile() };
     let env = (hekate::ENV_BASE..LOAD_BASE)
         .map(|address| unsafe { (address as *const u8).read_volatile() });
-    let mode = match hekate::boot_mode(env_magic, env) {
-        Ok(mode) => mode.unwrap_or(payload.mode),
+    let settings = match hekate::settings(env_magic, env) {
+        Ok(settings) => settings,
         Err(error) => {
-            let _ = writeln!(screen, "\nPAYLOAD REJECTED: SWITCHVISOR_MODE {error:?}");
+            let _ = writeln!(screen, "\nPAYLOAD REJECTED: HEKATE {error:?}");
             park()
         }
     };
+    let mode = settings.mode.unwrap_or(payload.mode);
     let resident_mode = mode == BootMode::Hypervisor;
     let target_el = if resident_mode { 1 } else { 2 };
     let _ = writeln!(
@@ -140,9 +141,12 @@ fn launch_payload(payload: Payload, handoff: &BootHandoff, screen: &mut Console)
         );
         core::ptr::write_bytes((STACK_TOP - 64 * 1024) as *mut u8, 0, 64 * 1024);
     }
-    let physical_usb = payload.usb_uart || payload.usb_control || payload.usb_net;
-    let usb_uart = resident_mode && payload.usb_uart;
-    let usb_net = resident_mode && payload.usb_net;
+    // `switchvisor_usb=off` keeps the packaged USB features but leaves the
+    // controller, its interrupt and its DMA path with the guest for this boot.
+    let physical_usb = settings.usb.unwrap_or(true)
+        && (payload.usb_uart || payload.usb_control || payload.usb_net);
+    let usb_uart = resident_mode && physical_usb && payload.usb_uart;
+    let usb_net = resident_mode && physical_usb && payload.usb_net;
     let gic = resident_mode.then(|| {
         let gic = cpu::interrupt::detect_layout();
         cpu::interrupt::select_layout(gic);

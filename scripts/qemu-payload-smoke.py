@@ -42,9 +42,10 @@ def mc_fixture():
     return data
 
 
-def hekate_environment(mode):
+def hekate_environment(mode, usb=None):
+    usb = f"switchvisor_usb={usb}\n" if usb else ""
     return [(0xA9FBFFFC, struct.pack("<I", 0x33334C42)
-             + f"l4t=1\nswitchvisor_mode={mode}\nloader_rev=1\n\0".encode())]
+             + f"l4t=1\nswitchvisor_mode={mode}\n{usb}loader_rev=1\n\0".encode())]
 
 
 def assemble(source, output):
@@ -291,6 +292,18 @@ def main():
                 image, payload.read_bytes(), registers, nonce, output / f"{name}-overridden",
                 native=not native, extra_loaders=env, physical_words=env,
             ))
+    # A USB-packaged image booted with switchvisor_usb=off leaves the controller
+    # to the guest and must reach the payload exactly like the plain image.
+    image = output / "usb-off.bin"
+    result = subprocess.run([str(tool), "pack-payload", str(bootstrap), str(bootstack),
+                             str(output / "preserved.raw"), hex(RUNTIME_SIZE), str(image),
+                             "--entry-offset", "64", "--usb-uart", "--usb-control"],
+                            check=True, capture_output=True)
+    (output / "usb-off-manifest.json").write_bytes(result.stdout)
+    env = hekate_environment("hypervisor", usb="off")
+    reports.append(execute_guest(image, (output / "preserved.raw").read_bytes(),
+                                 list(range(0x100, 0x108)), 0x1111, output / "usb-off",
+                                 extra_loaders=env, physical_words=env))
     corrupt = bytearray((output / "preserved.bin").read_bytes())
     corrupt[-1] ^= 1
     image = output / "corrupt.bin"

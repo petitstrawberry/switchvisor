@@ -63,7 +63,24 @@ switchvisor_mode=loader
 
 If the entry omits `switchvisor_mode`, Switchvisor uses the packaged default
 from `--boot-mode`, which defaults to `hypervisor`. A duplicate key or an
-invalid mode stops boot. The packaged payload or uploaded bundle must
+invalid mode stops boot.
+
+`switchvisor_usb=off` keeps a USB-packaged Switchvisor resident but leaves the
+physical USB controller, its interrupt and its DMA path with the guest for that
+boot. The guest can then drive USB-C itself, for example DisplayPort through
+the dock. USB console, control, bundle upload and the virtual NIC are
+unavailable in that boot; hypercalls, including MMIO tracing, still work. A
+`--no-fallback` package has nothing to start without USB and stops. Omitting
+the key, or `switchvisor_usb=on`, uses the packaged USB options.
+
+```ini
+[Switchvisor Hypervisor (no USB)]
+l4t=1
+id=SWV-NOUSB
+boot_prefixes=/switchroot/switchvisor/
+switchvisor_mode=hypervisor
+switchvisor_usb=off
+``` The packaged payload or uploaded bundle must
 support the selected entry EL. USB bundle upload works in either mode; see
 [USB control and guest bundle loading](usb-control.md).
 
